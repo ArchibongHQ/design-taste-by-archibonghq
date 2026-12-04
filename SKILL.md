@@ -1,6 +1,6 @@
 ---
 name: design-taste
-description: Design with taste — one skill for every design job a coding agent does. Names the mode first, researches highly-rated related designs, writes a five-line direction, builds to one token system with a motion budget, and checks the result against seven gates. Built from scratch by Peter Archibong; covers reports, landing pages, dashboards, decks and social assets.
+description: Design with taste — the Operate/Read/Experience skill for a coding agent. Names the mode first, researches highly-rated related designs, writes a five-line direction, builds to one token system with a motion budget, and checks the result against seven gates. Built from scratch by Peter Archibong. Persuade jobs do NOT use this skill — they follow the minimal root brief in AGENTS.md (mode-specific retention, ablation 4 Dec 2026).
 ---
 
 # Design Taste by ArchibongHQ
@@ -9,7 +9,9 @@ One skill for every design job. It does not matter whether the deliverable is a 
 
 ## When to use it
 
-Use this skill whenever a coding agent builds, redesigns, restyles, polishes or reviews anything visual — a page, a report, a dashboard, a deck, an image-led asset. It is the default for all design work. The installed reference skills (`design-taste-frontend`, `unslop`, `impeccable`, `baseline-ui`, `create-design-md`, `fixing-accessibility`, `fixing-metadata`, `fixing-motion-performance`, `improve-ui`, `ui-skills-root`, the installed motion skills, `gemini-frontend-design`) stay available as references; they never replace this skill. If a reference skill and this skill disagree, this skill wins — its rules are the reconciled ones.
+**Mode routing (ablation 4 Dec 2026, medians A 78.4 / B 74.0 / C 82.0; T1 Operate favours A +8.3, T2 Persuade favours C +13.4).** Name the mode first (§0). If the mode is **Persuade**, stop: do NOT load this skill — not SKILL.md, not the references, not the examples. Follow the minimal Persuade brief in the root AGENTS.md instead, and run the gate scripts only as measurement. If the mode is **Operate, Read or Experience**, use this skill as below. The skill is never invoked on its own without root routing (skill-only use was the losing condition B in the ablation — beaten by A +4.4 and by C +8.0).
+
+Use this skill whenever a coding agent builds, redesigns, restyles, polishes or reviews anything visual in Operate, Read or Experience mode — a page, a report, a dashboard, a deck, an image-led asset. It is the default for those modes. The installed reference skills (`design-taste-frontend`, `unslop`, `impeccable`, `baseline-ui`, `create-design-md`, `fixing-accessibility`, `fixing-metadata`, `fixing-motion-performance`, `improve-ui`, `ui-skills-root`, the installed motion skills, `gemini-frontend-design`) stay available as references; they never replace this skill. If a reference skill and this skill disagree, this skill wins — its rules are the reconciled ones.
 
 ## 0. Name the mode
 
@@ -21,6 +23,8 @@ Every job starts here. The mode decides everything downstream; never borrow anot
 - **Experience** — the visitor is inside the work (portfolios, galleries, showcases). The artifact leads; the interface recedes.
 
 A tool's landing page is Persuade; the same tool's console is Operate. Choose from the requested surface, not the product.
+
+**Persuade stops here.** A Persuade job never proceeds to §1–§9 of this skill. Follow the minimal Persuade brief in the root AGENTS.md instead. (The Persuade worked example in `examples/landing-dashboard.md` is retained as reference only; Persuade runs do not load it.)
 
 ## 1. The brief in one line
 
