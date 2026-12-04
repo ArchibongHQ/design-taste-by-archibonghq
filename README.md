@@ -8,7 +8,7 @@ One skill for every design job. It names the mode first, researches highly-rated
 
 It was built from scratch from a behaviour spec (`SPEC.md` in the build record, not shipped here). No upstream code or text is included in this repo.
 
-## How Jarvis invokes it
+## How Claude, Codex or any Coding Agents invokes it
 
 1. **Name the mode** — Persuade, Operate, Read, or Experience. The mode decides everything downstream.
 2. **Research first** — highly-rated related designs on Dribbble, Behance, Awwwards and Mobbin, with verbatim URLs and what transfers. Never design from memory alone.
