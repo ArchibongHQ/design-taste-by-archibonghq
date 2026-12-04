@@ -1,6 +1,6 @@
 ---
 name: design-taste
-description: Design with taste — one skill for every design job Jarvis does. Names the mode first, researches highly-rated related designs, writes a five-line direction, builds to one token system with a motion budget, and checks the result against eight gates. Built from scratch by Peter Archibong; covers reports, landing pages, dashboards, decks and social assets, including the G.O.A.T. daily board and its Telegram/WhatsApp companions.
+description: Design with taste — one skill for every design job Jarvis does. Names the mode first, researches highly-rated related designs, writes a five-line direction, builds to one token system with a motion budget, and checks the result against seven gates. Built from scratch by Peter Archibong; covers reports, landing pages, dashboards, decks and social assets.
 ---
 
 # Design Taste by ArchibongHQ
@@ -16,7 +16,7 @@ Use this skill whenever Jarvis builds, redesigns, restyles, polishes or reviews 
 Every job starts here. The mode decides everything downstream; never borrow another mode's moves.
 
 - **Persuade** — the visitor decides and acts (landing pages, marketing, pricing, campaigns). Full commitment: bold, distinct, one strong idea per screen is allowed here.
-- **Operate** — the visitor completes a task (app UI, dashboards, admin, the G.O.A.T. board, tools). Scanability, consistency, native expectations outrank expression. Brand lives in precise details. Density is a feature.
+- **Operate** — the visitor completes a task (app UI, dashboards, admin, tools). Scanability, consistency, native expectations outrank expression. Brand lives in precise details. Density is a feature.
 - **Read** — the visitor understands something (docs, articles, guides, changelogs). Structure for comprehension first.
 - **Experience** — the visitor is inside the work (portfolios, galleries, showcases). The artifact leads; the interface recedes.
 
@@ -30,7 +30,7 @@ What is sold or shown, for whom, the one main action. If the brief names a real 
 
 Look up highly-rated related designs on Dribbble, Behance, Awwwards and Mobbin. Record the verbatim URLs, the scores or appreciation counts where given, and what transfers — one line per transfer. If a source is paywalled or bot-walled, record the block plainly and use what is openly readable. Never guess a URL.
 
-What to steal, and what not to: steal layout, hierarchy, token discipline, and interaction patterns. Do not steal cinematic marketing moves for an ops surface — scrollytelling, full-screen WebGL heroes, one-idea-per-screen, autoplay, and colour as decoration are poison in a tool people use every day. Do not steal gamification, leaderboards, or payout promises for a board that must reward accuracy, not volume.
+What to steal, and what not to: steal layout, hierarchy, token discipline, and interaction patterns. Do not steal cinematic marketing moves for an ops surface — scrollytelling, full-screen WebGL heroes, one-idea-per-screen, autoplay, and colour as decoration are poison in a tool people use every day.
 
 ## 3. Write the direction — five lines, before touching anything
 
@@ -58,14 +58,14 @@ Headlines say what the product does for whom, in plain words, so they could not 
 Full token tables live in [references/tokens.md](references/tokens.md). The rules that matter most:
 
 - **Spacing:** 4px grid (4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128). Space inside a group is smaller than space between groups. Same thing, same size. Cards 20–24 padding, page edges 24–32.
-- **Colour as meaning:** one neutral ramp (graphite / warm / ink), one accent covering a few percent of the screen. Text on the accent reaches 4.5:1. Semantic colour only carries meaning (green = good, red = genuine anomaly, blue = link), and never colour alone — every status is colour + text label. No hue gradients, gradient text, glows, coloured shadows or colour blobs. The G.O.A.T. house ramp is dark ink with amber `#FFB800`.
+- **Colour as meaning:** one neutral ramp (graphite / warm / ink), one accent covering a few percent of the screen. Text on the accent reaches 4.5:1. Semantic colour only carries meaning (green = good, red = genuine anomaly, blue = link), and never colour alone — every status is colour + text label. No hue gradients, gradient text, glows, coloured shadows or colour blobs. The house ramp is dark ink with amber `#FFB800`.
 - **Type:** max 2 families (one interface + at most one partner; mono for figures via tabular-nums). At most 3 body sizes (a 4th only for a dense dashboard the brief requests). Weights 400/500, 600 rare. No italic emphasis. Numbers in one format, tabular.
 - **Icons:** one set, 16/18px, 1.5 stroke, text-role colour. Emoji is never an icon.
 - **Buttons:** at most one primary CTA per section; hero buttons 44–48 tall; tap targets ≥44px, ≥8px apart on mobile.
 - **Radius:** nested — inner = outer − padding, never below 4. Controls 8–10, cards 12–16, panels 14–20.
 - **Charts:** one main chart, the biggest thing on the screen; one accent per chart; type by data (trend = line, comparison = bars, share = stacked bar or list-with-bars, goal = progress bar).
 
-Components (full specs in [references/components.md](references/components.md)): telemetry strip · KPI card · event/fixture card (the pick on the face, detail collapsed) · slip card · status pill · dense table · filter/search + chips · expandable row · checklist section · empty state · skeleton loader.
+Components (full specs in [references/components.md](references/components.md)): telemetry strip · KPI card · record card (the key facts on the face, detail collapsed) · status pill · dense table · filter/search + chips · expandable row · checklist section · empty state · skeleton loader.
 
 ## 7. Motion — only what earns its place
 
@@ -79,25 +79,17 @@ Full tables in [references/motion.md](references/motion.md).
 - **Reduced motion:** kill movement, keep opacity/colour; nothing stays hidden; hover gated behind `@media (hover: hover) and (pointer: fine)`.
 - **Banned:** looping motion with no reason, bouncy springs, `hover:scale` on cards, scroll-jacking, parallax on text, fade-in on every section, scroll-linked motion on Operate/Read surfaces.
 
-## 8. Telegram / WhatsApp companions (boards)
+## 8. Check — the seven gates
 
-Telegram and WhatsApp messages cannot render animated HTML in-line, so the companion is two layers: the interactive HTML board (the document) plus a short native message that leads into it.
-
-- **Telegram:** message 1 = summary card, ~600–900 chars, plain text. Message 2 = the codes, one line each, built from `codes.json` — never from a stale category order. Message 3 = the HTML board as a document, caption ≤1024 chars. Inline keyboard (3 rows: Board / Slips / Top 5 / Fixtures / Copy code); callback data is a short action token, never a code (64-byte limit). "Copy code" replies with the code formatted so a long-press copies it. No button ever stakes, books or re-books.
-- **WhatsApp:** condensed summary + codes + document, in that order — codes never below the document link. No buttons that pretend to filter or copy.
-- **Honesty rules, all surfaces:** booked legs/odds are the truth, intended are context, BOOKED SHORT flagged; hit rates only where the source has one, never invented; orphaned/superseded codes appear only in the footer audit note, never on a slip card; counts computed from data, never hardcoded.
-
-## 9. Check — the eight gates
-
-Full checklist in [references/checklist.md](references/checklist.md). Check in a real browser at 1440 / 1024 / 768 / 390, plus a 320 overflow walk. The gates: (1) contrast measured at WCAG AA; (2) performance budget — first paint <1s, static board ≤~350 KB, zero external requests on load, no WebGL on Operate surfaces; (3) mobile check; (4) copy-code check; (5) motion check; (6) copy check; (7) visual check — render at desktop + 390 and look, fix what one look shows before looking again; (8) template check — if you swapped the product name for another product's, would the screen still fit? If yes, push the direction harder.
+Full checklist in [references/checklist.md](references/checklist.md). Check in a real browser at 1440 / 1024 / 768 / 390, plus a 320 overflow walk. The gates: (1) contrast measured at WCAG AA; (2) performance budget — first paint <1s, static page ≤~350 KB, zero external requests on load, no WebGL on Operate surfaces; (3) mobile check; (4) motion check; (5) copy check; (6) visual check — render at desktop + 390 and look, fix what one look shows before looking again; (7) template check — if you swapped the product name for another product's, would the screen still fit? If yes, push the direction harder.
 
 A fail judged false is waived in writing with its reason — never fixed by gaming the check.
 
-## 10. Report, then file the learning
+## 9. Report, then file the learning
 
 Report: what changed, per pass; every waiver with its reason; every open fail; what could not be checked; every assumed fact. Then file the learning: corrections from the job are collected, filtered (keep only corrections with a stated why), generalised into a rule, and filed where it lives — a token, a component, a gate, or this skill. Rules are never added without their why.
 
 ## Worked examples
 
-- [examples/goat-board.md](examples/goat-board.md) — the G.O.A.T. daily board (Operate).
+- [examples/ops-dashboard.md](examples/ops-dashboard.md) — an operations dashboard (Operate).
 - [examples/landing-dashboard.md](examples/landing-dashboard.md) — a generic landing page (Persuade) and a generic dashboard (Operate).

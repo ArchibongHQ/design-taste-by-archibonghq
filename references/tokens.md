@@ -38,7 +38,7 @@ Pick one ramp, tinted toward the World. Dark surfaces never read as a colour on 
 | Secondary text | #A1A1A6 | #AAA398 | #A3A9B8 |
 | Muted text and icons | #85858B | #8A847A | #7A8296 |
 
-The G.O.A.T. house ramp is the ink column, with surfaces #111827 / #1A2233 / #232F45 and muted #9AA4B2.
+The house ramp is the ink column, with surfaces #111827 / #1A2233 / #232F45 and muted #9AA4B2.
 
 ### Light
 
