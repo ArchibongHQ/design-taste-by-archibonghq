@@ -89,25 +89,30 @@ Full checklist in [references/checklist.md](references/checklist.md). Check in a
 
 A fail judged false is waived in writing with its reason — never fixed by gaming the check.
 
-## Scripts — the automated check (v1.1.0)
+## Scripts — the automated check (v1.2.0, enforcement pack landed 4 Dec 2026)
 
 Run the whole gate with one command over a directory holding the built page (`*.css`, `*.html`, `dom.json`, `screenshots/`):
 
-`node scripts/check.mjs <target-dir> [--waivers <file>]`
+`node scripts/check.mjs <target-dir> [--waivers <file>] [--facts <facts.json>] [--allowlist <allowlist.json>]`
+
+Run the coordinator post-step before the gate, and score tokens on the post-step `extracted.css` — never invoke tokens on `index.html`. `--facts` is the Persuade brief's fact list (persuade FAQ coverage + claim exemption); `--allowlist` is the brief's proper-noun list (copy-lint sentence-case exemption). Both are passed as arguments, never hardcoded; without them the checkers run without that input.
 
 Exit codes: 0 pass, 1 fail, 2 cannot-check (a checker with no matching input reports CANNOT-CHECK, never PASS). The gate prints `GATE: PASS` (exit 0), `GATE: DONE` (every fail / cannot-check covered by a waiver, exit 0), or `GATE: OPEN` (exit 1). Checkers report; they never fix — nothing is edited in place.
 
 - `check.mjs` — the single command; runs the gate and relays its output and exit code unchanged.
-- `gate.mjs` — runs checkers 2–10 over the target, applies waivers, prints the verdict.
-- `contrast.mjs` — Gate 1: WCAG AA contrast on text/background pairs.
-- `tokens.mjs` — the token system: font families, body sizes, spacing scale, radii, one accent.
-- `copy-lint.mjs` — Gate 5: copy rules (hype, unverified claims, greetings, periods, sentence case).
+- `gate.mjs` — runs checkers 2–12 over the target, applies waivers, prints the verdict.
+- `contrast.mjs` — Gate 1: WCAG AA contrast on text/background pairs, resolving the effective parent background from the DOM before reporting no-pairs.
+- `tokens.mjs` — the token system: font families, body sizes, spacing scale, radii, one accent (accent inferred from the colours actually used; no accent at all FAILs — exactly one accent, waivable in writing for a deliberate monochrome page).
+- `copy-lint.mjs` — Gate 5: copy rules (hype, unverified claims, greetings, periods, sentence case). `--allowlist` exempts the brief's proper nouns from the sentence-case rule only.
 - `slop.mjs` — generic/template patterns: emoji badges, gradient glow, motion slop, structure slop.
 - `motion.mjs` — Gate 4: motion properties, curves, durations, entrances, reduced motion.
 - `perf.mjs` — Gate 2: static weight ≤ 350 KiB, zero external requests on load, WebGL limits.
-- `mobile.mjs` — Gate 3: mobile geometry from a DOM dump (overflow, tap targets, columns).
+- `mobile.mjs` — Gate 3: mobile geometry from a DOM dump (tap targets, columns). Overflow at 320 is the inner-overflow checker's job, not mobile's — one defect, counted once.
 - `visual.mjs` — Gate 6: screenshots exist at 1440 / 1024 / 768 / 390 at the right widths; the looking stays human.
 - `consistency.mjs` — one system: button, card and link variants stay within their budgets.
+- `rows.mjs` — table-row visibility: a row covered by another element (e.g. a sticky header) FAILs.
+- `inner-overflow.mjs` — document + inner-container overflow at 320px and 390px, naming the clipping container.
+- `persuade.mjs` — Persuade-mode quality: hero visual, offer CTA target, FAQ fact coverage, invented completion claims. A page with no offer and no FAQ is CANNOT-CHECK (not Persuade-mode), not a failure.
 
 ## 9. Report, then file the learning
 

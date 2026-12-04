@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><style>
+  /* No body background declared anywhere: the old checker reports
+     C-NOPAIRS for both lone colours. The new checker resolves the
+     effective background from the parent card and measures both. */
+  .card-b { background-color: #ffffff; }
+  .card-b p { color: #333333; }
+  .card-c { background-color: #111111; }
+  .card-c p { color: #666666; }
+</style></head>
+<body>
+  <div class="card-b"><p>Light card text</p></div>
+  <div class="card-c"><p>Dark card text</p></div>
+</body></html>

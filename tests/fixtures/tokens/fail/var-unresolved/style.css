@@ -1,0 +1,2 @@
+:root { --accent: var(--missing); }
+body { font-family: var(--missing-font), sans-serif; font-size: 14px; }

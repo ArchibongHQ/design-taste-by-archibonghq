@@ -1,5 +1,9 @@
 // contrast.mjs — Gate 1: WCAG AA contrast on text/background pairs.
 // Node stdlib only. Read-only: never writes to the files it checks.
+// STAGED COPY (text-audit 2026-12-04 enforcement pack): extends the live
+// checker to resolve the effective (inherited/parent) background from the
+// page DOM before reporting C-NOPAIRS — see the "DOM walk" section below.
+// Original live file: ~/workspace/custom-skills/design-taste/scripts/contrast.mjs
 // Parser limits (hand-rolled CSS subset): understands flat rule blocks
 // (`selector { prop: value; ... }`), /* */ comments, @media/@supports/
 // @keyframes (recursed), and <style> blocks in HTML. It does NOT understand
@@ -199,6 +203,198 @@ function extractCssText(content, file) {
   return content;
 }
 
+// ---------- DOM walk: effective (inherited/parent) background ----------
+// When the input is HTML, build a minimal element tree (tag, id, classes,
+// parent) and a small selector matcher (type, .class, #id, *, descendant
+// and child combinators, comma groups). Pseudo-classes, attribute
+// selectors and other complex selectors are NOT matched — a rule using
+// them falls back to the old body-background behaviour, never to a guess.
+// For a lone-colour rule, the effective background is the nearest
+// ancestor (including the element itself) whose matching rules declare a
+// parseable background-color. Two cascade guards keep this honest:
+//  (1) the rule under test must be the WINNING `color` declaration for
+//      the element (specificity, then document order) — otherwise the
+//      text's real colour comes from another rule, checked on its own
+//      turn, and pairing this rule's colour with that element's
+//      background would be a false FAIL (e.g. generic `a` vs `.hero-cta`);
+//  (2) the background taken from an ancestor is likewise the winning
+//      `background-color`/`background` declaration for that ancestor.
+// Specificity is the standard (id, class, type) count; `!important` is
+// NOT modelled (a rule with !important is treated by its specificity —
+// documented approximation). This replaces the old C-NOPAIRS for any
+// text whose backdrop is painted by a parent (e.g. a card), which the
+// old checker paired against the body background or could not pair at all.
+function parseHtmlTree(html) {
+  const elements = [];
+  const stack = [];
+  const re = /<!--[\s\S]*?-->|<\/?([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>|([^<]+)/g;
+  const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+  let m;
+  let skipDepth = 0; // inside <head>, <script> or <style>: no rendered elements
+  while ((m = re.exec(html)) !== null) {
+    if (m[3] !== undefined) continue; // text node
+    if (m[0].startsWith('<!--')) continue;
+    const tag = (m[1] || '').toLowerCase();
+    if (!tag) continue;
+    const closing = m[0][1] === '/';
+    const attrs = m[2] || '';
+    if (!closing && (tag === 'head' || tag === 'script' || tag === 'style')) { skipDepth++; continue; }
+    if (closing && (tag === 'head' || tag === 'script' || tag === 'style')) { skipDepth = Math.max(0, skipDepth - 1); continue; }
+    if (skipDepth > 0) continue;
+    if (closing) {
+      for (let k = stack.length - 1; k >= 0; k--) {
+        if (stack[k].tag === tag) { stack.length = k; break; }
+      }
+      continue;
+    }
+    const idMatch = attrs.match(/(?:^|[^\w-])id\s*=\s*"([^"]*)"|(?:^|[^\w-])id\s*=\s*'([^']*)'/);
+    const classMatch = attrs.match(/(?:^|[^\w-])class\s*=\s*"([^"]*)"|(?:^|[^\w-])class\s*=\s*'([^']*)'/);
+    const el = {
+      tag,
+      id: idMatch ? (idMatch[1] || idMatch[2] || '') : '',
+      classes: new Set((classMatch ? (classMatch[1] || classMatch[2] || '') : '').split(/\s+/).filter(Boolean)),
+      parent: stack.length ? stack[stack.length - 1] : null,
+    };
+    elements.push(el);
+    if (!VOID.has(tag) && !/\/\s*$/.test(attrs)) stack.push(el);
+  }
+  return elements;
+}
+function matchSimple(el, simple) {
+  if (!simple || simple === '*') return true;
+  if (/[:\[]/.test(simple)) return false; // pseudo-class / attribute: not matched
+  const tagM = simple.match(/^([a-zA-Z][a-zA-Z0-9]*|\*)/);
+  let rest = simple;
+  if (tagM) {
+    if (tagM[1] !== '*' && tagM[1].toLowerCase() !== el.tag) return false;
+    rest = simple.slice(tagM[1].length);
+  }
+  for (const part of rest.split(/(?=[.#])/)) {
+    if (!part) continue;
+    if (part[0] === '.') {
+      if (!el.classes.has(part.slice(1))) return false;
+    } else if (part[0] === '#') {
+      if (el.id !== part.slice(1)) return false;
+    } else {
+      return false;
+    }
+  }
+  return true;
+}
+// Tokenize a selector group into [{combinator, simple}] left-to-right;
+// combinator is ' ' (descendant) or '>' (child) for every token after the first.
+function tokenizeSelector(group) {
+  const tokens = [];
+  const re = /([>])|([^\s>]+)/g;
+  let m;
+  let pending = ' ';
+  while ((m = re.exec(group)) !== null) {
+    if (m[1]) { pending = '>'; continue; }
+    tokens.push({ combinator: tokens.length === 0 ? null : pending, simple: m[2] });
+    pending = ' ';
+  }
+  return tokens;
+}
+function matchSelector(el, selector) {
+  for (const group of selector.split(',')) {
+    const tokens = tokenizeSelector(group.trim());
+    if (tokens.length === 0) continue;
+    let cur = el;
+    let ok = true;
+    for (let i = tokens.length - 1; i >= 0; i--) {
+      if (!cur || !matchSimple(cur, tokens[i].simple)) { ok = false; break; }
+      if (i === 0) break;
+      if (tokens[i].combinator === '>') {
+        cur = cur.parent;
+      } else {
+        // Descendant: walk up to the nearest ancestor matching the next token.
+        let anc = cur.parent;
+        while (anc && !matchSimple(anc, tokens[i - 1].simple)) anc = anc.parent;
+        if (!anc) { ok = false; break; }
+        cur = anc;
+        // i-- below lands on tokens[i-1], which cur already matches; the
+        // loop's matchSimple check on it is a harmless re-check.
+      }
+    }
+    if (ok) return true;
+  }
+  return false;
+}
+// First flat colour token in a background shorthand value (hex or rgb()).
+// Gradients and url() values are NOT flat backgrounds: return null.
+function firstFlatColor(value) {
+  if (!value) return null;
+  if (/url\(/i.test(value) || /gradient\(/i.test(value)) return null;
+  const m = value.match(/#[0-9a-fA-F]{3}\b|#[0-9a-fA-F]{6}\b|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)/);
+  if (!m) return null;
+  const c = parseColor(m[0]);
+  return c && !c.invalid ? c : null;
+}
+// Specificity of one selector group: (ids, classes, types) as a single
+// comparable number (ids*100 + classes*10 + types). Pseudo-classes and
+// attribute selectors are not matched by this checker, so they never
+// contribute here.
+function specificityOf(group) {
+  const ids = (group.match(/#/g) || []).length;
+  const classes = (group.match(/\./g) || []).length;
+  const types = (group.match(/(^|[\s>])([a-zA-Z][a-zA-Z0-9]*)/g) || []).length;
+  return ids * 100 + classes * 10 + types;
+}
+// The winning declaration of `prop` for one element: the matching rule
+// with the highest (specificity, document order). Returns
+// {value, ruleIndex} or null. `prop` may be an array of props (first
+// found per rule wins within that rule, in the given order).
+function winningDecl(el, rules, props) {
+  const want = Array.isArray(props) ? props : [props];
+  let best = null;
+  for (let i = 0; i < rules.length; i++) {
+    const r = rules[i];
+    let value = null;
+    for (const p of want) {
+      if (r.decls.has(p)) { value = r.decls.get(p); break; }
+    }
+    if (value === null || value === undefined) continue;
+    // Match against any comma group; specificity is the matching group's.
+    let spec = -1;
+    for (const group of r.selector.split(',')) {
+      if (matchSelector(el, group.trim())) spec = Math.max(spec, specificityOf(group.trim()));
+    }
+    if (spec < 0) continue;
+    if (!best || spec > best.spec || (spec === best.spec && i > best.ruleIndex)) {
+      best = { value, ruleIndex: i, spec };
+    }
+  }
+  return best;
+}
+// Effective background for elements matching `selector` where `ruleIndex`
+// is the winning `color` declaration. Returns a Map keyed by background
+// hex text -> colour, or null when no element matches the selector at all.
+function effectiveBackgrounds(selector, ruleIndex, elements, rules) {
+  const matched = elements.filter((el) => matchSelector(el, selector));
+  if (matched.length === 0) return null;
+  const out = new Map();
+  for (const el of matched) {
+    // Guard (1): this rule must actually colour this element's text.
+    const fgWin = winningDecl(el, rules, 'color');
+    if (!fgWin || fgWin.ruleIndex !== ruleIndex) continue;
+    let node = el;
+    let bg = null;
+    while (node && !bg) {
+      // Guard (2): the winning background declaration for this ancestor.
+      const bgWin = winningDecl(node, rules, ['background-color', 'background']);
+      if (bgWin) {
+        const c = bgWin.value === rules[bgWin.ruleIndex].decls.get('background-color')
+          ? parseColor(bgWin.value)
+          : firstFlatColor(bgWin.value);
+        if (c && !c.invalid) bg = c;
+      }
+      node = node.parent;
+    }
+    if (bg) out.set(hexKey(bg), bg);
+  }
+  return out;
+}
+
 // ---------- pair checking ----------
 function fontSizePx(decls) {
   // px as written; rem/em converted at the 16px root size. % needs the
@@ -274,6 +470,8 @@ function main() {
     }
     const css = extractCssText(content, file);
     const parsed = parseCss(css, file);
+    // HTML inputs only: build the element tree once for effective-bg lookup.
+    const elements = /\.html?$/i.test(file) ? parseHtmlTree(content) : null;
     for (const c of parsed.exotic) {
       add('CANNOT-CHECK', 'C-NOPAIRS', file, `exotic CSS (${c}) cannot be parsed by the stdlib parser`);
     }
@@ -299,7 +497,8 @@ function main() {
     }
     // Body background for lone colours.
     let bodyBg = null;
-    for (const r of parsed.rules) {
+    for (let ri = 0; ri < parsed.rules.length; ri++) {
+      const r = parsed.rules[ri];
       if (r.selector === 'body' && r.decls.get('background-color')) {
         const c = parseColor(r.decls.get('background-color'));
         if (c && !c.invalid) bodyBg = c;
@@ -307,7 +506,8 @@ function main() {
     }
     const accentSet = new Set(parsed.accentValues);
     accentSet.add(HOUSE_ACCENT);
-    for (const r of parsed.rules) {
+    for (let ri = 0; ri < parsed.rules.length; ri++) {
+      const r = parsed.rules[ri];
       if (r.selector === ':root') continue;
       const decls = r.decls;
       const loc = file + ':' + r.selector;
@@ -343,11 +543,30 @@ function main() {
           continue;
         }
       }
+      if (!bg && elements) {
+        // Resolve the effective background from the page first: the
+        // nearest ancestor (self first) that paints a background. This
+        // takes precedence over the body background — text on a card
+        // sits on the card, not the body. Each distinct effective
+        // background gets its own measured pair; a lone colour is only
+        // C-NOPAIRS when no ancestor paints one anywhere.
+        const eff = effectiveBackgrounds(r.selector, ri, elements, parsed.rules);
+        if (eff && eff.size > 0) {
+          for (const ebg of eff.values()) {
+            pairCount++;
+            checkPair(file, r.selector, fg, ebg, isLarge(decls), accentSet.has(hexKey(ebg)));
+          }
+          continue;
+        }
+        // eff null (selector matches nothing here) or empty (no ancestor
+        // paints a background): fall through to the body-background
+        // fallback below, then C-NOPAIRS.
+      }
       if (!bg && bodyBg) {
         bg = bodyBg; // lone colour pairs with the body background
       }
       if (!bg) {
-        add('CANNOT-CHECK', 'C-NOPAIRS', loc, `lone colour ${colorRaw} with no background declared`);
+        add('CANNOT-CHECK', 'C-NOPAIRS', loc, `lone colour ${colorRaw} with no background declared (no ancestor background found in the page)`);
         continue;
       }
       pairCount++;

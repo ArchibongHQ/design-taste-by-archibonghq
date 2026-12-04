@@ -1,6 +1,16 @@
 // copy-lint.mjs — Gate 5: copy check (hype, claims, exclamations,
 // greetings, trailing periods, sentence case).
 // Node stdlib only. Read-only: never writes to the files it checks.
+// STAGED COPY (text-audit 2026-12-04 enforcement pack): adds a
+// proper-noun allowlist for the sentence-case rule —
+//   node copy-lint.mjs --allowlist <allowlist.json> <file>...
+//   {"names": ["SunRoute Energy", "SR-1041", "Lekki", ...]}
+// Names/IDs from the brief's fact list are exempt from the sentence-case
+// rule (the checker strips allowlisted terms before the case check, so
+// "SR-1041 — Lekki Phase 1" no longer WARNs while any other Title Case
+// in the same string still does). The allowlist is passed as an argument,
+// never hardcoded. Original live file:
+// ~/workspace/custom-skills/design-taste/scripts/copy-lint.mjs
 // Parser limits (hand-rolled HTML subset): understands flat element text
 // and placeholder/aria-label/title attributes; it strips <script> and
 // <style> blocks and ignores <head> content. It does NOT understand
@@ -183,12 +193,43 @@ function caseNote(text) {
   if (caps >= 2) return 'Title Case';
   return null;
 }
+// Proper-noun allowlist (brief fact-list names/IDs): strip allowlisted
+// terms from a string before the sentence-case check, so a heading that
+// is only capitalised because it names "SunRoute Energy" or "SR-1041 —
+// Lekki Phase 1" does not WARN. Any OTHER capitalised words in the same
+// string still trigger the check — the exemption is per-term, not
+// per-string.
+let ALLOWLIST = [];
+function stripAllowlist(text) {
+  let out = text;
+  for (const name of ALLOWLIST) {
+    if (!name) continue;
+    const esc = name.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
+    out = out.replace(new RegExp(esc, 'gi'), ' ');
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
 
 // ---------- checks ----------
 function main() {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
-  const inputs = args.filter((a) => a !== '--json');
+  // --allowlist <file>: {"names": [...]} (or a bare JSON array, or
+  // {"allowlist": [...]}). A missing/unreadable file is CANNOT-CHECK,
+  // never a silent skip — the exemption must be explicit.
+  const ai = args.indexOf('--allowlist');
+  if (ai !== -1) {
+    const allowFile = args[ai + 1];
+    try {
+      const data = JSON.parse(readFileSync(allowFile, 'utf8'));
+      const list = Array.isArray(data) ? data : data.names || data.allowlist || [];
+      ALLOWLIST = list.map(String).filter(Boolean);
+    } catch (e) {
+      add('CANNOT-CHECK', 'C-EMPTY', allowFile || '-', 'allowlist file unreadable: ' + e.message);
+      return finish(json);
+    }
+  }
+  const inputs = args.filter((a, i) => a !== '--json' && a !== '--allowlist' && (ai === -1 || i !== ai + 1));
   const files = [];
   for (const f of inputs) {
     if (existsSync(f)) files.push(f);
@@ -247,7 +288,7 @@ function main() {
       }
       // Sentence case (WARN-only).
       if (CASE_TAGS.has(s.tag) && !s.attr) {
-        const note = caseNote(text);
+        const note = caseNote(stripAllowlist(text));
         if (note) {
           add('WARN', 'C-CASE', loc, `"${text}" is not sentence case — confirm it is a proper noun, not a style error`);
         }

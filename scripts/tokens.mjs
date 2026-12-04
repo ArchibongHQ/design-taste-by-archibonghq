@@ -1,5 +1,12 @@
 // tokens.mjs — Tokens: spacing grid, radius bands/nesting, accent, type.
 // Node stdlib only. Read-only: never writes to the files it checks.
+// STAGED COPY (text-audit 2026-12-04 enforcement pack): the accent rule
+// no longer CANNOT-CHECKs when no --accent custom property is declared.
+// It infers the accent from the chromatic colours actually used for
+// text/backgrounds (see the T-ACCENT block in main), so a brief-compliant
+// single-file artifact (literal hex, no var() colours) always gets a
+// measured PASS/FAIL instead of CANNOT-CHECK. Original live file:
+// ~/workspace/custom-skills/design-taste/scripts/tokens.mjs
 // Parser limits (hand-rolled CSS subset): understands flat rule blocks
 // (`selector { prop: value; ... }`), /* */ comments, @media/@supports
 // (recursed); @keyframes bodies are skipped (frames are not page rules).
@@ -147,6 +154,64 @@ function singlePx(value) {
   if (/^[\d.]+px$/.test(value.trim())) return vals[0];
   return null;
 }
+// Parse a #RGB / #RRGGBB / rgb() colour token into {r, g, b} (or null).
+function parseRgbToken(token) {
+  if (!token) return null;
+  let m = token.match(/^#([0-9a-fA-F]{3})$/);
+  if (m) {
+    const h = m[1];
+    return { r: parseInt(h[0] + h[0], 16), g: parseInt(h[1] + h[1], 16), b: parseInt(h[2] + h[2], 16) };
+  }
+  m = token.match(/^#([0-9a-fA-F]{6})$/);
+  if (m) {
+    const h = m[1];
+    return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+  }
+  m = token.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/);
+  if (m) {
+    const rgb = [+m[1], +m[2], +m[3]];
+    if (rgb.some((n) => n < 0 || n > 255)) return null;
+    return { r: rgb[0], g: rgb[1], b: rgb[2] };
+  }
+  return null;
+}
+// Chromatic = saturated enough to read as an accent rather than a neutral:
+// channel spread >= 40 (navy #0B1120 spreads 21, greys spread < 25).
+function isChromatic(c) {
+  return Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) >= 40;
+}
+// Hue in degrees (0-360) for grouping accent tints: two ambers 15° apart
+// are one accent family, not two accents.
+function hueOf(c) {
+  const max = Math.max(c.r, c.g, c.b);
+  const min = Math.min(c.r, c.g, c.b);
+  if (max === min) return 0;
+  const d = max - min;
+  let h;
+  if (max === c.r) h = ((c.g - c.b) / d) % 6;
+  else if (max === c.g) h = (c.b - c.r) / d + 2;
+  else h = (c.r - c.g) / d + 4;
+  h *= 60;
+  return h < 0 ? h + 360 : h;
+}
+function hueDistance(a, b) {
+  const d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+}
+// The skill's own named semantic colours (references/tokens.md): positive
+// #4CC38A dark / #16A34A light, negative #E5484D dark / #DC2626 light,
+// house good #22C55E, anomaly #F87171, link #7AB8F5. These are a semantic
+// palette, not accents, so they are excluded from the accent inference.
+// Anything else chromatic counts toward the one-accent rule.
+const SEMANTIC_HEX = new Set(['#4cc38a', '#16a34a', '#e5484d', '#dc2626', '#22c55e', '#f87171', '#7ab8f5']);
+// First flat colour token in a value (hex or rgb()); gradients and url()
+// values are not flat colours.
+function firstColourToken(value) {
+  if (!value) return null;
+  if (/url\(/i.test(value) || /gradient\(/i.test(value)) return null;
+  const m = value.match(/#[0-9a-fA-F]{3}\b|#[0-9a-fA-F]{6}\b|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)/);
+  return m ? m[0] : null;
+}
 
 // First comma-separated token, ignoring commas inside parentheses
 // (a var() fallback may itself contain a comma).
@@ -189,6 +254,7 @@ function main() {
   let nestChecked = false;
   let nestOk = true;
   const accentValues = new Map(); // normalised value -> display value
+  const usedChromatic = new Map(); // hex key -> display value, from color/background use
   const families = new Map(); // lower-case name -> display name
   const bodySizes = new Set();
   let accentUnresolved = false;
@@ -252,6 +318,26 @@ function main() {
           }
           const key = v.toLowerCase();
           if (!accentValues.has(key)) accentValues.set(key, v);
+        }
+        // Accent inference source: chromatic colours actually used for
+        // text or backgrounds. A var() value is resolved against :root
+        // first; an unresolvable var() contributes nothing (it is not
+        // guessed). Only the first flat colour token of a shorthand is
+        // taken; gradients and images are skipped.
+        if (prop === 'color' || prop === 'background-color' || prop === 'background') {
+          let v = val.trim();
+          if (v.toLowerCase().startsWith('var(')) {
+            const resolved = resolveVar(v);
+            if (typeof resolved !== 'string') continue;
+            v = resolved;
+          }
+          const token = firstColourToken(v);
+          const c = parseRgbToken(token);
+          if (c && isChromatic(c)) {
+            const p = (n) => n.toString(16).padStart(2, '0');
+            const key = ('#' + p(c.r) + p(c.g) + p(c.b)).toLowerCase();
+            if (!usedChromatic.has(key)) usedChromatic.set(key, { token, rgb: c });
+          }
         }
         // Spacing: margin/padding must be on the 4px grid; gap also
         // allows 2 and 6. 0 and auto are always allowed. Every px number
@@ -329,7 +415,42 @@ function main() {
   if (radiusBandChecked && radiusBandOk) add('PASS', 'T-RADIUS-BAND', firstFile, 'all radii in 4–20');
   if (nestChecked && nestOk) add('PASS', 'T-RADIUS-NEST', firstFile, 'inner radius = outer − padding ≥ 4 where positive');
   if (accentValues.size === 0) {
-    add('CANNOT-CHECK', 'T-ACCENT', firstFile, accentUnresolved ? 'accent declared via var() — value not resolvable' : 'no accent declaration found');
+    // No --accent declaration: infer the accent from the chromatic
+    // colours actually used. A brief-compliant page uses literal hex and
+    // no --accent var, so the old "no accent declaration found"
+    // CANNOT-CHECK fired on exactly the pages the brief produces. The
+    // inference is deterministic: same CSS, same verdict. Rules:
+    //  - the skill's named semantic colours (good/anomaly/link,
+    //    positive/negative) are excluded — they are a semantic palette,
+    //    not accents (references/tokens.md);
+    //  - remaining chromatic colours group into hue families (within
+    //    15° = one accent family, so amber tints are one accent);
+    //  - 0 families -> FAIL (no accent at all: the house accent is
+    //    mandatory — exactly one accent; a deliberate monochrome page
+    //    waives T-ACCENT in writing, it does not pass it);
+    //    1 family -> PASS (one accent, inferred from usage);
+    //    2+ -> FAIL (more than one accent colour).
+    // Open review point (see enforcement/README.md): the 0-family PASS
+    // treats "no accent at all" as satisfying "exactly one accent". If
+    // the house accent is mandatory, that branch should be FAIL instead.
+    const accentCandidates = [...usedChromatic.entries()].filter(([hex]) => !SEMANTIC_HEX.has(hex));
+    const families = []; // [{hue, members: [hex]}]
+    for (const [hex, { rgb }] of accentCandidates) {
+      const h = hueOf(rgb);
+      let fam = families.find((f) => hueDistance(f.hue, h) <= 15);
+      if (!fam) {
+        fam = { hue: h, members: [] };
+        families.push(fam);
+      }
+      fam.members.push(hex);
+    }
+    if (families.length === 0) {
+      add('FAIL', 'T-ACCENT', firstFile, 'no accent colour used (monochrome palette) — exactly one accent');
+    } else if (families.length === 1) {
+      add('PASS', 'T-ACCENT', firstFile, `one accent (inferred from usage: ${families[0].members.join(', ')})`);
+    } else {
+      add('FAIL', 'T-ACCENT', firstFile, `${families.length} distinct accent colours (${families.map((f) => f.members.join('/')).join(', ')}) — exactly one accent`);
+    }
   } else if (accentValues.size > 1) {
     add('FAIL', 'T-ACCENT', firstFile, `${accentValues.size} distinct accent values (${[...accentValues.values()].join(', ')}) — exactly one accent`);
   } else {

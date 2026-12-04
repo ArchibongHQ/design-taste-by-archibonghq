@@ -8,7 +8,9 @@ import { fileURLToPath } from 'node:url';
 
 const gatePath = join(dirname(fileURLToPath(import.meta.url)), 'gate.mjs');
 const args = process.argv.slice(2);
-const SPAWN_TIMEOUT_MS = 30000;
+// The gate now runs browser-based checkers (rows, inner-overflow via
+// headless Chrome), so the whole-gate timeout is 180s, not 30s.
+const SPAWN_TIMEOUT_MS = 180000;
 const SPAWN_MAX_BUFFER = 8 * 1024 * 1024;
 
 let run;

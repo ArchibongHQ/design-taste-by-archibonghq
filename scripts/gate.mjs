@@ -11,7 +11,16 @@ import { join, resolve, basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const CHECKERS = ['contrast', 'tokens', 'copy-lint', 'slop', 'motion', 'perf', 'mobile', 'visual', 'consistency'];
+const CHECKERS = ['contrast', 'tokens', 'copy-lint', 'slop', 'motion', 'perf', 'mobile', 'visual', 'consistency', 'rows', 'inner-overflow', 'persuade'];
+// Ordering requirement (enforcement pack, landed 4 Dec 2026): run the
+// coordinator post-step BEFORE the gate, and score tokens on the
+// post-step extracted.css — never invoke tokens on index.html (it parses
+// its input as CSS; fed HTML it produces parser noise).
+// Per-checker extra arguments, from the gate's own --facts / --allowlist
+// flags (brief-specific data, never hardcoded): persuade gets --facts,
+// copy-lint gets --allowlist. Absent flags mean the checker runs without
+// that input (persuade: FAQ coverage is vacuous, claims have no brief
+// exemption; copy-lint: no proper-noun exemption).
 const IGNORED_DIRS = new Set(['node_modules', '.git', 'dist', 'vendor', 'coverage']);
 const MAX_FILES = 5000;
 const SPAWN_TIMEOUT_MS = 30000;
@@ -105,8 +114,17 @@ function inputsFor(checker, got) {
     case 'mobile': return got.dom;
     case 'visual': return got.shotDirs;
     case 'consistency': return got.css;
+    case 'rows': return got.html;
+    case 'inner-overflow': return got.html;
+    case 'persuade': return got.html;
     default: return [];
   }
+}
+
+function extraArgs(checker, opts) {
+  if (checker === 'persuade' && opts.facts) return ['--facts', opts.facts];
+  if (checker === 'copy-lint' && opts.allowlist) return ['--allowlist', opts.allowlist];
+  return [];
 }
 
 // ---------- run one checker, parse its --json output ----------
@@ -117,7 +135,7 @@ function describeSpawnError(err) {
   return 'checker could not be run: ' + err.message;
 }
 
-function runChecker(name, inputs) {
+function runChecker(name, inputs, opts = {}) {
   const script = join(HERE, name + '.mjs');
   if (!existsSync(script)) {
     return {
@@ -126,7 +144,7 @@ function runChecker(name, inputs) {
       findings: [{ level: 'CANNOT-CHECK', rule: 'G-RUNNER', location: '-', detail: 'checker script not found: ' + script }],
     };
   }
-  const run = spawnSync(process.execPath, [script, '--json', ...inputs], {
+  const run = spawnSync(process.execPath, [script, '--json', ...extraArgs(name, opts), ...inputs], {
     encoding: 'utf8',
     timeout: SPAWN_TIMEOUT_MS,
     maxBuffer: SPAWN_MAX_BUFFER,
@@ -214,6 +232,7 @@ function loadWaivers(path) {
 
 // ---------- argument parsing ----------
 // node scripts/gate.mjs <target-dir> [--waivers <file>] [--json]
+//   [--facts <facts.json>] [--allowlist <allowlist.json>]
 // Positional extras are tolerated: the first existing directory is the
 // target, a positional .json file is the waivers file, anything else is
 // skipped silently (non-matching input files are never an error).
@@ -221,36 +240,46 @@ function parseArgs(argv) {
   let target = null;
   let waivers = null;
   let json = false;
+  let facts = null;
+  let allowlist = null;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--json') json = true;
     else if (a === '--waivers') waivers = argv[++i] || null;
     else if (a.startsWith('--waivers=')) waivers = a.slice('--waivers='.length);
+    else if (a === '--facts') facts = argv[++i] || null;
+    else if (a.startsWith('--facts=')) facts = a.slice('--facts='.length);
+    else if (a === '--allowlist') allowlist = argv[++i] || null;
+    else if (a.startsWith('--allowlist=')) allowlist = a.slice('--allowlist='.length);
     else if (a.startsWith('--')) continue; // unknown flag: ignore
     else if (!target && existsSync(a) && statSync(a).isDirectory()) target = a;
     else if (!waivers && a.toLowerCase().endsWith('.json') && existsSync(a)) waivers = a;
     // any other positional is skipped silently
   }
-  return { target, waivers, json };
+  return { target, waivers, json, facts, allowlist };
 }
 
 // ---------- main ----------
 function main() {
-  const { target, waivers, json } = parseArgs(process.argv.slice(2));
+  const { target, waivers, json, facts, allowlist } = parseArgs(process.argv.slice(2));
   if (!target) {
-    process.stderr.write('usage: node scripts/gate.mjs <target-dir> [--waivers <file>] [--json]\n');
+    process.stderr.write('usage: node scripts/gate.mjs <target-dir> [--waivers <file>] [--json] [--facts <facts.json>] [--allowlist <allowlist.json>]\n');
     process.exit(2);
   }
   const got = collectInputs(resolve(target));
-  const results = CHECKERS.map((name) => runChecker(name, inputsFor(name, got)));
+  const results = CHECKERS.map((name) => runChecker(name, inputsFor(name, got), { facts, allowlist }));
 
   const loaded = loadWaivers(waivers);
   // Apply valid waivers to uncovered FAIL / CANNOT-CHECK findings.
+  // P-NOT-PERSUADE is "not applicable to this page", not an open item:
+  // the persuade checker reports it as CANNOT-CHECK so scoring excludes
+  // it from applicable checkers, but it must never block the verdict
+  // on Operate-mode pages (enforcement pack, landed 4 Dec 2026).
   const open = []; // {checker, finding}
   for (const r of results) {
     for (const f of r.findings) {
       f.waived = false;
-      if (f.level === 'FAIL' || f.level === 'CANNOT-CHECK') open.push({ checker: r.checker, finding: f });
+      if ((f.level === 'FAIL' || f.level === 'CANNOT-CHECK') && f.rule !== 'P-NOT-PERSUADE') open.push({ checker: r.checker, finding: f });
     }
   }
   // Walk problems mean part of the target was not checked: the gate cannot

@@ -3,7 +3,6 @@
   "contains": [
     "CHECK mobile",
     "RESULT: FAIL",
-    "MO-OVERFLOW-320",
     "MO-COLUMN-390"
   ]
 }

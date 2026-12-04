@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><style>
+  /* Case A: text #666666 sits on the dark card, not the white body.
+     Old checker paired it with body #ffffff (5.74:1 PASS — wrong).
+     New checker pairs it with card #111111 (3.13:1 FAIL — right). */
+  body { background-color: #ffffff; }
+  .card-a { background-color: #111111; }
+  .card-a p { color: #666666; }
+  /* Case B: no body background at all; text sits on the white card.
+     Old checker: C-NOPAIRS. New checker: #333333 on #ffffff = 12.63:1 PASS. */
+  .card-b { background-color: #ffffff; }
+  .card-b p { color: #333333; }
+  /* Case C: no body background; text sits on the dark card.
+     Old checker: C-NOPAIRS. New checker: #666666 on #111111 = 3.13:1 FAIL. */
+  .card-c { background-color: #111111; }
+  .card-c p { color: #666666; }
+</style></head>
+<body>
+  <div class="card-a"><p>Dark card text</p></div>
+  <div class="card-b"><p>Light card text</p></div>
+  <div class="card-c"><p>Dark card text two</p></div>
+</body></html>

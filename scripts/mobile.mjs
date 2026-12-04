@@ -91,20 +91,9 @@ function checkCapture(cap, width, file) {
     }
   }
 
-  if (width === 320) {
-    // Overflow: scrollWidth must not exceed the viewport; no element may
-    // extend past 320px (one finding per element, capped at 10).
-    if (typeof cap.scrollWidth === 'number' && cap.scrollWidth > 320) {
-      add('FAIL', 'MO-OVERFLOW-320', loc, 'scrollWidth ' + cap.scrollWidth + ' > 320');
-    }
-    const past = els.filter(el => typeof el.x === 'number' && typeof el.width === 'number' && el.x + el.width > 320);
-    for (const el of past.slice(0, 10)) {
-      add('FAIL', 'MO-OVERFLOW-320', loc, el.selector + ' extends to ' + fmt(el.x + el.width) + 'px at 320');
-    }
-    if (past.length > 10) {
-      add('FAIL', 'MO-OVERFLOW-320', loc, (past.length - 10) + ' more element(s) extend past 320px at 320');
-    }
-  }
+  // Overflow at 320 is the inner-overflow checker's job (it names the
+  // clipping container); mobile.mjs no longer double-counts it here
+  // (enforcement pack, landed 4 Dec 2026).
 
   if (width === 390) {
     // One column: no two siblings laid out side by side (y-ranges overlap
