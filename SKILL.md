@@ -1,6 +1,6 @@
 ---
 name: design-taste
-description: Design with taste — one skill for every design job Jarvis does. Names the mode first, researches highly-rated related designs, writes a five-line direction, builds to one token system with a motion budget, and checks the result against seven gates. Built from scratch by Peter Archibong; covers reports, landing pages, dashboards, decks and social assets.
+description: Design with taste — one skill for every design job a coding agent does. Names the mode first, researches highly-rated related designs, writes a five-line direction, builds to one token system with a motion budget, and checks the result against seven gates. Built from scratch by Peter Archibong; covers reports, landing pages, dashboards, decks and social assets.
 ---
 
 # Design Taste by ArchibongHQ
@@ -9,7 +9,7 @@ One skill for every design job. It does not matter whether the deliverable is a 
 
 ## When to use it
 
-Use this skill whenever Jarvis builds, redesigns, restyles, polishes or reviews anything visual — a page, a report, a dashboard, a deck, an image-led asset. It is the default for all design work. The installed reference skills (`design-taste-frontend`, `unslop`, `impeccable`, `baseline-ui`, `create-design-md`, `fixing-accessibility`, `fixing-metadata`, `fixing-motion-performance`, `improve-ui`, `ui-skills-root`, the installed motion skills, `gemini-frontend-design`) stay available as references; they never replace this skill. If a reference skill and this skill disagree, this skill wins — its rules are the reconciled ones.
+Use this skill whenever a coding agent builds, redesigns, restyles, polishes or reviews anything visual — a page, a report, a dashboard, a deck, an image-led asset. It is the default for all design work. The installed reference skills (`design-taste-frontend`, `unslop`, `impeccable`, `baseline-ui`, `create-design-md`, `fixing-accessibility`, `fixing-metadata`, `fixing-motion-performance`, `improve-ui`, `ui-skills-root`, the installed motion skills, `gemini-frontend-design`) stay available as references; they never replace this skill. If a reference skill and this skill disagree, this skill wins — its rules are the reconciled ones.
 
 ## 0. Name the mode
 

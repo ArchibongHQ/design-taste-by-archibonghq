@@ -1,12 +1,12 @@
 # Design Taste by ArchibongHQ
 
-Version: 1.1.0
+Version: 1.1.1
 
 One skill for every design job. It names the mode first, researches highly-rated related designs, writes a five-line direction, builds to one token system with a motion budget, and checks the result against seven gates. Built from scratch by Peter Archibong.
 
 ## What it is
 
-`design-taste` is the default design skill for Jarvis, the personal agent of Peter Archibong. It covers reports, landing pages, dashboards, decks and social assets.
+`design-taste` is the default design skill for any coding agent. It covers reports, landing pages, dashboards, decks and social assets.
 
 It was built from scratch from a behaviour spec (`SPEC.md` in the build record, not shipped here). No upstream code or text is included in this repo.
 
