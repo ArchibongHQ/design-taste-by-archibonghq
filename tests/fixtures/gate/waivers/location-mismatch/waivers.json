@@ -1,0 +1,9 @@
+{
+  "waivers": [
+    {
+      "rule": "C-HYPE",
+      "location": "nowhere.html",
+      "reason": "Wrong file."
+    }
+  ]
+}

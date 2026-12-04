@@ -1,0 +1,9 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK tokens",
+    "RESULT: PASS",
+    "one accent",
+    "1 font family"
+  ]
+}

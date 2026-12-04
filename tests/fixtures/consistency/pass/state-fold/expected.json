@@ -1,0 +1,11 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK consistency",
+    "RESULT: PASS",
+    "1 button variants"
+  ],
+  "not_contains": [
+    "2 button variants"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK mobile",
+    "RESULT: PASS",
+    "WARN MO-BUTTON-WIDTH"
+  ],
+  "not_contains": [
+    "FAIL ",
+    "CANNOT-CHECK"
+  ],
+  "json": true
+}

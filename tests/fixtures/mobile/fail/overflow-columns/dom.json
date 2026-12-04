@@ -1,0 +1,68 @@
+{
+  "url": "https://example.test/notes",
+  "capturedAt": "2026-12-04T12:00:00Z",
+  "captures": [
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scrollWidth": 360,
+      "elements": [
+        {
+          "selector": "main > p.wide",
+          "parent": "main",
+          "role": "generic",
+          "tag": "P",
+          "x": 16,
+          "y": 112,
+          "width": 344,
+          "height": 20,
+          "text": "A wide paragraph"
+        },
+        {
+          "selector": "main > button.save",
+          "parent": "main",
+          "role": "button",
+          "tag": "BUTTON",
+          "x": 16,
+          "y": 140,
+          "width": 288,
+          "height": 48,
+          "text": "Save note"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollWidth": 390,
+      "elements": [
+        {
+          "selector": "main > div.left",
+          "parent": "main",
+          "role": "generic",
+          "tag": "DIV",
+          "x": 24,
+          "y": 120,
+          "width": 160,
+          "height": 200,
+          "text": "Left column"
+        },
+        {
+          "selector": "main > div.right",
+          "parent": "main",
+          "role": "generic",
+          "tag": "DIV",
+          "x": 200,
+          "y": 120,
+          "width": 160,
+          "height": 200,
+          "text": "Right column"
+        }
+      ]
+    }
+  ]
+}

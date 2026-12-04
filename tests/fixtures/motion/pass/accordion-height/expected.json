@@ -1,0 +1,13 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK motion",
+    "RESULT: PASS",
+    "M-PROP",
+    "PASS M-PROP"
+  ],
+  "not_contains": [
+    "FAIL ",
+    "CANNOT-CHECK"
+  ]
+}

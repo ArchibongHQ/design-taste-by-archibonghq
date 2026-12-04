@@ -1,0 +1,9 @@
+{
+  "exit": 2,
+  "contains": [
+    "CHECK tokens",
+    "RESULT: CANNOT-CHECK",
+    "T-ACCENT",
+    "not resolvable"
+  ]
+}

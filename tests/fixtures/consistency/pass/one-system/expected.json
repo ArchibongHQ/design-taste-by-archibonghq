@@ -1,0 +1,21 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK consistency",
+    "RESULT: PASS",
+    "K-BUTTON",
+    "K-CARD",
+    "K-LINK",
+    "PASS K-BUTTON",
+    "PASS K-CARD",
+    "PASS K-LINK",
+    "PASS K-RADIUS",
+    "K-RADIUS",
+    "radius 8px: 2 use(s)"
+  ],
+  "not_contains": [
+    "FAIL ",
+    "CANNOT-CHECK"
+  ],
+  "json": true
+}

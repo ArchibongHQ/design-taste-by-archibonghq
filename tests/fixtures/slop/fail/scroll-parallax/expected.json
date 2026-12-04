@@ -1,0 +1,11 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK slop",
+    "RESULT: FAIL",
+    "S-SCROLLJACK",
+    "S-PARALLAX",
+    "S-FADEALL",
+    "S-AUTOPLAY"
+  ]
+}

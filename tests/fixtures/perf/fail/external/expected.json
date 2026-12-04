@@ -1,0 +1,9 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK perf",
+    "RESULT: FAIL",
+    "P-EXTERNAL",
+    "cdn.example.test"
+  ]
+}

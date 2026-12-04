@@ -1,0 +1,59 @@
+{
+  "url": "https://example.test/notes",
+  "capturedAt": "2026-12-04T12:00:00Z",
+  "captures": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollWidth": 390,
+      "elements": [
+        {
+          "selector": "header > h1",
+          "parent": "header",
+          "role": "heading",
+          "tag": "H1",
+          "x": 24,
+          "y": 24,
+          "width": 342,
+          "height": 32,
+          "text": "Field notes"
+        },
+        {
+          "selector": "header > button.menu",
+          "parent": "header",
+          "role": "button",
+          "tag": "BUTTON",
+          "x": 322,
+          "y": 64,
+          "width": 44,
+          "height": 44,
+          "text": "Menu"
+        },
+        {
+          "selector": "main > button.save",
+          "parent": "main",
+          "role": "button",
+          "tag": "BUTTON",
+          "x": 24,
+          "y": 120,
+          "width": 342,
+          "height": 48,
+          "text": "Save note"
+        },
+        {
+          "selector": "main > a.export",
+          "parent": "main",
+          "role": "link",
+          "tag": "A",
+          "x": 24,
+          "y": 176,
+          "width": 342,
+          "height": 44,
+          "text": "Export file"
+        }
+      ]
+    }
+  ]
+}

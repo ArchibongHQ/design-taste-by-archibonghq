@@ -1,0 +1,16 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK contrast",
+    "RESULT: PASS",
+    "C-RATIO",
+    "#171717",
+    "PASS C-RATIO",
+    "PASS C-RATIO-LARGE"
+  ],
+  "not_contains": [
+    "FAIL ",
+    "CANNOT-CHECK"
+  ],
+  "json": true
+}

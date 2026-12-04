@@ -1,0 +1,26 @@
+/* tokens.css — derived ONLY from the token values stated in examples/ops-dashboard.md.
+   Colours, telemetry height (36-40px), KPI value (28-32px tabular mono), KPI label
+   (11px caps), motion (150ms flash, 300ms expand max, reduced motion kills transitions)
+   are the example's values. No font-family names are stated in the example, so none
+   are declared here. No text/background pairs exist in this file: it states values,
+   it is not a rendered page — contrast.mjs must report CANNOT-CHECK, never PASS. */
+:root {
+  --page: #0B1120;
+  --surface: #111827;
+  --surface-raised: #1A2233;
+  --surface-raised-2: #232F45;
+  --text: #E5E7EB;
+  --muted: #9AA4B2;
+  --accent: #FFB800;
+  --good: #22C55E;
+  --anomaly: #F87171;
+  --link: #7AB8F5;
+}
+.telemetry { height: 36px; }
+.kpi-value { font-size: 28px; font-variant-numeric: tabular-nums; }
+.kpi-label { font-size: 11px; text-transform: uppercase; }
+.flash { transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1); }
+.expand { transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

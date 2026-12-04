@@ -1,0 +1,15 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK consistency",
+    "RESULT: PASS",
+    "PASS K-BUTTON",
+    "PASS K-CARD",
+    "PASS K-LINK",
+    "PASS K-RADIUS"
+  ],
+  "not_contains": [
+    "FAIL ",
+    "CANNOT-CHECK"
+  ]
+}

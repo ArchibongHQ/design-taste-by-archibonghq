@@ -1,0 +1,9 @@
+{
+  "exit": 0,
+  "contains": [
+    "GATE: PASS",
+    "CHECKER contrast PASS",
+    "CHECKER tokens PASS"
+  ],
+  "json": true
+}

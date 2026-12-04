@@ -1,0 +1,7 @@
+:root { --accent: #FFB800; }
+body { font-family: "Inter", system-ui, sans-serif; font-size: 14px; margin: 0; padding: 24px; }
+.meta { font-size: 12px; }
+.caption { font-size: 13px; }
+.figure { font-family: "IBM Plex Mono", monospace; font-size: 28px; }
+.card { border-radius: 16px; padding: 20px; }
+.btn { border-radius: 8px; padding: 12px 16px; }

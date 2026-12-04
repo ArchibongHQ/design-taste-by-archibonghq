@@ -1,0 +1,9 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK mobile",
+    "RESULT: FAIL",
+    "MO-TAP-HEIGHT",
+    "MO-TAP-GAP"
+  ]
+}

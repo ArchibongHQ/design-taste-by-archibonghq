@@ -1,0 +1,8 @@
+{
+  "exit": 2,
+  "contains": [
+    "CHECK contrast",
+    "RESULT: CANNOT-CHECK",
+    "C-NOPAIRS"
+  ]
+}

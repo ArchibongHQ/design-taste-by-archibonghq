@@ -1,0 +1,12 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK slop",
+    "RESULT: FAIL",
+    "S-NESTEDCARD",
+    "S-BUTTONWALL",
+    "S-NUMBERING",
+    "S-PLACEHOLDER",
+    "S-CAROUSEL"
+  ]
+}

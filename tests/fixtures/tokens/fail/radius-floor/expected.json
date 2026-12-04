@@ -1,0 +1,9 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK tokens",
+    "RESULT: FAIL",
+    "T-RADIUS-BAND",
+    "T-RADIUS-NEST"
+  ]
+}

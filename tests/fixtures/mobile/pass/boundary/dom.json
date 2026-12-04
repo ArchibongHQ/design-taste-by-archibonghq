@@ -1,0 +1,68 @@
+{
+  "url": "https://example.test/notes",
+  "capturedAt": "2026-12-04T12:00:00Z",
+  "captures": [
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scrollWidth": 320,
+      "elements": [
+        {
+          "selector": "main > button.save",
+          "parent": "main",
+          "role": "button",
+          "tag": "BUTTON",
+          "x": 16,
+          "y": 112,
+          "width": 288,
+          "height": 44,
+          "text": "Save note"
+        },
+        {
+          "selector": "main > a.export",
+          "parent": "main",
+          "role": "link",
+          "tag": "A",
+          "x": 16,
+          "y": 164,
+          "width": 288,
+          "height": 44,
+          "text": "Export file"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollWidth": 390,
+      "elements": [
+        {
+          "selector": "main > button.save",
+          "parent": "main",
+          "role": "button",
+          "tag": "BUTTON",
+          "x": 24,
+          "y": 120,
+          "width": 342,
+          "height": 44,
+          "text": "Save note"
+        },
+        {
+          "selector": "main > a.export",
+          "parent": "main",
+          "role": "link",
+          "tag": "A",
+          "x": 24,
+          "y": 172,
+          "width": 342,
+          "height": 44,
+          "text": "Export file"
+        }
+      ]
+    }
+  ]
+}

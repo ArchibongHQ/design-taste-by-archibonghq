@@ -1,0 +1,2 @@
+:root { --brand: #ffb800; --font-body: Inter, sans-serif; --accent: var(--brand); }
+body { font-family: var(--font-body); font-size: 14px; }

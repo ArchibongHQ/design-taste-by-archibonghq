@@ -1,0 +1,9 @@
+{
+  "exit": 2,
+  "contains": [
+    "CHECK perf",
+    "RESULT: CANNOT-CHECK",
+    "P-MISSING",
+    "directory"
+  ]
+}

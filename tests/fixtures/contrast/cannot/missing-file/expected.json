@@ -1,0 +1,12 @@
+{
+  "exit": 2,
+  "argv": [
+    "does-not-exist.css"
+  ],
+  "contains": [
+    "CHECK contrast",
+    "RESULT: CANNOT-CHECK",
+    "C-NOPAIRS",
+    "input file not found"
+  ]
+}

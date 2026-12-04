@@ -1,0 +1,18 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK tokens",
+    "RESULT: PASS",
+    "PASS T-SPACING",
+    "PASS T-RADIUS-BAND",
+    "PASS T-RADIUS-NEST",
+    "PASS T-ACCENT",
+    "PASS T-FAMILIES",
+    "PASS T-BODY-SIZES"
+  ],
+  "not_contains": [
+    "FAIL ",
+    "CANNOT-CHECK"
+  ],
+  "json": true
+}

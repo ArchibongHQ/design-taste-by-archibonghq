@@ -1,0 +1,1 @@
+.card { border-radius: 12px; &:hover { border-radius: 14px; } }

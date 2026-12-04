@@ -1,0 +1,17 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK copy-lint",
+    "RESULT: PASS",
+    "PASS C-HYPE",
+    "PASS C-CLAIM",
+    "PASS C-EXCLAIM",
+    "PASS C-GREETING",
+    "PASS C-PERIOD",
+    "PASS C-CASE"
+  ],
+  "not_contains": [
+    "FAIL ",
+    "CANNOT-CHECK"
+  ]
+}

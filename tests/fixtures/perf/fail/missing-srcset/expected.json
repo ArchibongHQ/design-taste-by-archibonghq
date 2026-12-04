@@ -1,0 +1,9 @@
+{
+  "exit": 2,
+  "contains": [
+    "CHECK perf",
+    "RESULT: CANNOT-CHECK",
+    "P-MISSING",
+    "missing-2x.png"
+  ]
+}

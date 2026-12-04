@@ -1,0 +1,8 @@
+{
+  "waivers": [
+    {
+      "rule": "C-HYPE",
+      "reason": "No hype in this target; the waiver is a no-op."
+    }
+  ]
+}

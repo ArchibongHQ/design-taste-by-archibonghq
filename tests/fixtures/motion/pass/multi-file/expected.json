@@ -1,0 +1,10 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK motion",
+    "RESULT: PASS"
+  ],
+  "not_contains": [
+    "M-REDUCED"
+  ]
+}

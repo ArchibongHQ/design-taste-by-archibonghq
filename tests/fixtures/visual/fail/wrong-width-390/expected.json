@@ -1,0 +1,9 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK visual",
+    "RESULT: FAIL",
+    "V-WIDTH",
+    "414"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK contrast",
+    "RESULT: FAIL",
+    "C-RATIO-LARGE",
+    "#A1A1A6"
+  ]
+}

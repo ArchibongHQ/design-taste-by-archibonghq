@@ -1,0 +1,10 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK copy-lint",
+    "RESULT: PASS"
+  ],
+  "not_contains": [
+    "FAIL C-HYPE"
+  ]
+}

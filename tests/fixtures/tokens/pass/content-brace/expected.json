@@ -1,0 +1,13 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK tokens",
+    "RESULT: PASS",
+    "PASS T-SPACING",
+    "PASS T-ACCENT"
+  ],
+  "not_contains": [
+    "FAIL ",
+    "CANNOT-CHECK"
+  ]
+}

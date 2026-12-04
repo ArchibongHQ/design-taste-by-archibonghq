@@ -1,0 +1,14 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK contrast",
+    "RESULT: PASS",
+    "C-ACCENT",
+    "#FFB800",
+    "PASS C-ACCENT"
+  ],
+  "not_contains": [
+    "FAIL ",
+    "CANNOT-CHECK"
+  ]
+}

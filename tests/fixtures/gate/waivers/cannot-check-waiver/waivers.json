@@ -1,0 +1,8 @@
+{
+  "waivers": [
+    {
+      "rule": "MO-NODUMP",
+      "reason": "Known-bad capture; the other captures cover both widths."
+    }
+  ]
+}

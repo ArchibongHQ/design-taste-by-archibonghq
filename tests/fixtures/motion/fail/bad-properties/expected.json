@@ -1,0 +1,11 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK motion",
+    "RESULT: FAIL",
+    "M-PROP",
+    "M-TRANSALL",
+    "M-EASEIN",
+    "M-SCALE0"
+  ]
+}

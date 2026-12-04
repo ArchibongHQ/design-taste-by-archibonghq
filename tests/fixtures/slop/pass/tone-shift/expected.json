@@ -1,0 +1,11 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK slop",
+    "RESULT: PASS"
+  ],
+  "not_contains": [
+    "FAIL ",
+    "CANNOT-CHECK"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK perf",
+    "RESULT: PASS",
+    "P-WEIGHT",
+    "350.0 KB"
+  ]
+}

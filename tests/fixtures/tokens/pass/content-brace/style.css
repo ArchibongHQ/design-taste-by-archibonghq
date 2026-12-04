@@ -1,0 +1,2 @@
+:root { --accent: #ffb800; }
+.a::before { content: "{"; margin: 8px; }

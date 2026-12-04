@@ -1,0 +1,1 @@
+Invoke gate.mjs with the empty target/ directory in this case dir. Every checker reports CANNOT-CHECK (no inputs); the gate stays OPEN, exit 1.

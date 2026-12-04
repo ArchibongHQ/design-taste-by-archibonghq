@@ -1,0 +1,4 @@
+:root { --accent: #FFB800; }
+.list { display: grid; gap: 2px; }
+.rows { gap: 6px; }
+.card { border-radius: 16px; padding: 8px; }

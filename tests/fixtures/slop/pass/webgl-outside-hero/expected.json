@@ -1,0 +1,8 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK slop",
+    "RESULT: PASS",
+    "WARN S-WEBGL"
+  ]
+}

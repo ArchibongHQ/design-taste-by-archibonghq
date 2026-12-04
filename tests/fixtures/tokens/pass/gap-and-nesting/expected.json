@@ -1,0 +1,16 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK tokens",
+    "RESULT: PASS",
+    "T-RADIUS-NEST",
+    "PASS T-SPACING",
+    "PASS T-RADIUS-BAND",
+    "PASS T-RADIUS-NEST",
+    "PASS T-ACCENT"
+  ],
+  "not_contains": [
+    "FAIL ",
+    "CANNOT-CHECK"
+  ]
+}

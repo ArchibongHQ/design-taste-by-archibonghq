@@ -1,0 +1,9 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK consistency",
+    "RESULT: FAIL",
+    "K-BUTTON",
+    "3 button variants"
+  ]
+}

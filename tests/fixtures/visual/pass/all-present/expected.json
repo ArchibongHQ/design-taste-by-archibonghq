@@ -1,0 +1,16 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK visual",
+    "RESULT: PASS",
+    "V-DIM",
+    "V-REVIEW",
+    "PASS V-DIM",
+    "PASS V-REVIEW"
+  ],
+  "not_contains": [
+    "FAIL ",
+    "CANNOT-CHECK"
+  ],
+  "json": true
+}

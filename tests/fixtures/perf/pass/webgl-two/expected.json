@@ -1,0 +1,8 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK perf",
+    "RESULT: PASS",
+    "WARN P-WEBGL"
+  ]
+}

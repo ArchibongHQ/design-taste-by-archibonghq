@@ -1,0 +1,8 @@
+{
+  "exit": 2,
+  "contains": [
+    "CHECK consistency",
+    "RESULT: CANNOT-CHECK",
+    "K-EXOTIC"
+  ]
+}

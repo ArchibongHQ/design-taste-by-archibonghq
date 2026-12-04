@@ -1,0 +1,10 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK consistency",
+    "RESULT: PASS",
+    "0 button variants",
+    "0 card variants",
+    "0 link variants"
+  ]
+}

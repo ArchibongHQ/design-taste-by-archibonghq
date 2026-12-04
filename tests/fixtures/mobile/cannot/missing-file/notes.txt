@@ -1,0 +1,1 @@
+Invoke mobile.mjs with the input path does-not-exist.json (in this directory). That file is deliberately absent: the checker must report CANNOT-CHECK, exit 2, never a pass.

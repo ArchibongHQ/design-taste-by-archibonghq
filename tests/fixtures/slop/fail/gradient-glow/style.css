@@ -1,0 +1,2 @@
+.hero { background: linear-gradient(135deg, #7C3AED, #2563EB); box-shadow: 0 0 24px #7C3AED; }
+.title { background: linear-gradient(#7C3AED, #2563EB); -webkit-background-clip: text; color: transparent; }

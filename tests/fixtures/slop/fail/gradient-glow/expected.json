@@ -1,0 +1,10 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK slop",
+    "RESULT: FAIL",
+    "S-GRADIENT",
+    "S-GLOW",
+    "S-GRADTEXT"
+  ]
+}

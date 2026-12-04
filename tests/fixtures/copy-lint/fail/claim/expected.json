@@ -1,0 +1,9 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK copy-lint",
+    "RESULT: FAIL",
+    "C-CLAIM",
+    "fastest"
+  ]
+}

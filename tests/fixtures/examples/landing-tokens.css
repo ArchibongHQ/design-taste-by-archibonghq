@@ -1,0 +1,18 @@
+/* landing-tokens.css — derived ONLY from the token values stated in examples/landing-dashboard.md.
+   Hero type clamp(3.5rem, 7.5vw, 8rem) with 0.9-1.0 line-height, card loops 2.5-4s,
+   hover lift 2px, photo zoom 1.02-1.03 inside its frame are the example's values.
+   The example states no palette, so no colours are declared here — none invented.
+   The reduced-motion block and hover gate are the SPEC's required blocks, not
+   example values; they are included so the gate run tests the example, not the SPEC.
+   No text/background pairs exist in this file — contrast.mjs must report
+   CANNOT-CHECK, never PASS. */
+.hero-title { font-size: clamp(3.5rem, 7.5vw, 8rem); line-height: 0.9; }
+@keyframes card-cycle { 0% { opacity: 0; transform: translateY(6px); } 10% { opacity: 1; transform: translateY(0); } 90% { opacity: 1; } 100% { opacity: 0; } }
+.card-loop { animation: card-cycle 3s linear infinite; }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover { transform: translateY(-2px); }
+  .photo:hover { transform: scale(1.02); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

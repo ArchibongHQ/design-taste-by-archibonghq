@@ -1,0 +1,9 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK motion",
+    "RESULT: FAIL",
+    "M-DURATION",
+    "M-STAGGER"
+  ]
+}
