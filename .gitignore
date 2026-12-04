@@ -1,0 +1,12 @@
+# Never commit secrets, credentials, tokens, or environment files.
+.env
+*.env
+*.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+credentials*
+*secret*
+node_modules/
+.DS_Store
