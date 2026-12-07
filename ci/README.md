@@ -5,7 +5,7 @@ All read-only toward the trees they check. Run from anywhere; each script
 takes the tree(s) to check as arguments.
 
 - `ci-checks.sh <tree> [...]` — AGENTS.md rules 10/11 for a public-repo
-  tree: no `jarvis` mentions (case-insensitive), no
+  tree: no forbidden-term mentions (case-insensitive, Rule 10), no
   `.github/workflows/deploy.yml`, no affirmative "GitHub Pages" /
   "gh-pages" mention or `github.io` URL in Markdown docs. Negated
   mentions ("the host is the Space, not GitHub Pages") are not violations.
