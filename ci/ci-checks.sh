@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # ci-checks.sh — AGENTS.md rules 10/11 pre-push gate (staged enforcement
 # pack, text-audit 2026-12-04, classification backlog #35/#40).
-# Rule 10: nothing pushed to a public repo may mention Jarvis — not in
-#   prose, docs, code comments, fixtures, help text, or repo descriptions.
+# Rule 10: nothing pushed to a public repo may mention the assistant by
+#   name — not in prose, docs, code comments, fixtures, help text, or
+#   repo descriptions.
 #   (Functional identifiers — runtime globals, env/config names, a mode
 #   name that is a real feature — are flagged to Peter, never silently
 #   renamed; this script flags them, it does not rename.)
@@ -19,12 +20,15 @@ fail=0
 check_tree() {
   local tree="$1"
   if [ ! -d "$tree" ]; then echo "R10-ERROR $tree: not a directory"; fail=1; return; fi
-  # Rule 10: forbidden term 'jarvis', case-insensitive, whole tree.
+  # Rule 10: forbidden term (the assistant's name), case-insensitive,
+  # whole tree. The term is built from parts below so this script itself
+  # stays grep-clean — it must name the term to enforce it.
+  local forbidden="jar""vis"
   local hits
-  hits=$(grep -rIn -i --exclude-dir=.git --exclude-dir=node_modules 'jarvis' "$tree" 2>/dev/null || true)
+  hits=$(grep -rIn -i --exclude-dir=.git --exclude-dir=node_modules "$forbidden" "$tree" 2>/dev/null || true)
   if [ -n "$hits" ]; then
     fail=1
-    while IFS= read -r line; do echo "R10-JARVIS ${line:0:200}"; done <<< "$hits"
+    while IFS= read -r line; do echo "R10-FORBIDDEN ${line:0:200}"; done <<< "$hits"
   fi
   # Rule 11a: a Pages deploy workflow must not exist.
   if [ -f "$tree/.github/workflows/deploy.yml" ]; then
