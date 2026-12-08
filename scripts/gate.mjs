@@ -105,7 +105,7 @@ function collectInputs(target) {
   return { css, html, txt, dom, shotDirs, problems };
 }
 
-function inputsFor(checker, got, target) {
+function inputsFor(checker, got, target, jobDir) {
   switch (checker) {
     case 'contrast': return [...got.css, ...got.html];
     case 'tokens': {
@@ -127,7 +127,7 @@ function inputsFor(checker, got, target) {
     case 'rows': return got.html;
     case 'inner-overflow': return got.html;
     case 'persuade': return got.html;
-    case 'image-first': return target ? [target] : []; // the job directory is the target itself: job.json + analysis.json + section images live at its root
+    case 'image-first': return jobDir ? [jobDir] : target ? [target] : []; // v2.1.1 (F7): the job directory is where job.json + analysis.json + section images live — it may be the target itself, a subdirectory of it, or a sibling passed via --job-dir. Never silently the target root when the records live elsewhere.
     default: return [];
   }
 }
@@ -136,7 +136,46 @@ function extraArgs(checker, opts) {
   if (checker === 'persuade' && opts.facts) return ['--facts', opts.facts];
   if (checker === 'copy-lint' && opts.allowlist) return ['--allowlist', opts.allowlist];
   if (checker === 'tokens' && opts.dense) return ['--dense'];
+  if (checker === 'slop' && opts.jobDir) return ['--job-dir', opts.jobDir];
   return [];
+}
+
+// ---------- job-dir resolution (v2.1.1, F7) ----------
+// Returns {dir} or {error}. Explicit --job-dir wins; otherwise the
+// target root itself, then exactly one immediate subdirectory holding
+// job.json. A sibling job dir must be passed explicitly — the gate
+// never guesses a sibling. Any failure is loud (G-JOBDIR CANNOT-CHECK
+// blocks the verdict) so a job can never silently get zero image-first
+// coverage because of a subdirectory/sibling layout.
+function resolveJobDir(target, explicit) {
+  if (explicit) {
+    let st;
+    try {
+      st = statSync(explicit);
+    } catch {
+      return { error: '--job-dir ' + explicit + ' does not exist' };
+    }
+    if (!st.isDirectory()) return { error: '--job-dir ' + explicit + ' is not a directory' };
+    if (!existsSync(join(resolve(explicit), 'job.json'))) return { error: '--job-dir ' + explicit + ' has no job.json — the image-first records live elsewhere' };
+    return { dir: resolve(explicit) };
+  }
+  if (existsSync(join(resolve(target), 'job.json'))) return { dir: resolve(target) };
+  const candidates = [];
+  let entries;
+  try {
+    entries = readdirSync(target, { withFileTypes: true });
+  } catch {
+    return { dir: null };
+  }
+  entries.sort((a, b) => a.name.localeCompare(b.name));
+  for (const e of entries) {
+    if (!e.isDirectory() && !e.isSymbolicLink()) continue;
+    if (IGNORED_DIRS.has(e.name)) continue;
+    if (existsSync(join(target, e.name, 'job.json'))) candidates.push(join(target, e.name));
+  }
+  if (candidates.length === 1) return { dir: resolve(candidates[0]) };
+  if (candidates.length > 1) return { error: 'more than one subdirectory holds job.json (' + candidates.join(', ') + ') — pass one explicitly with --job-dir' };
+  return { dir: null };
 }
 
 // ---------- run one checker, parse its --json output ----------
@@ -245,11 +284,16 @@ function loadWaivers(path) {
 // ---------- argument parsing ----------
 // node scripts/gate.mjs <target-dir> [--waivers <file>] [--json]
 //   [--facts <facts.json>] [--allowlist <allowlist.json>] [--dense]
+//   [--job-dir <dir>]
 // Positional extras are tolerated: the first existing directory is the
-// target, a positional .json file is the waivers file, anything else is
-// skipped silently (non-matching input files are never an error).
+// target, a second existing directory is the job dir (v2.1.1 — the
+// fixture harness resolves flag values against the case dir, so the
+// positional form is the honest one for fixtures), a positional .json
+// file is the waivers file, anything else is skipped silently
+// (non-matching input files are never an error).
 function parseArgs(argv) {
   let target = null;
+  let jobDir = null;
   let waivers = null;
   let json = false;
   let facts = null;
@@ -264,24 +308,29 @@ function parseArgs(argv) {
     else if (a.startsWith('--facts=')) facts = a.slice('--facts='.length);
     else if (a === '--allowlist') allowlist = argv[++i] || null;
     else if (a.startsWith('--allowlist=')) allowlist = a.slice('--allowlist='.length);
+    else if (a === '--job-dir') jobDir = argv[++i] || null;
+    else if (a.startsWith('--job-dir=')) jobDir = a.slice('--job-dir='.length);
     else if (a === '--dense') dense = true;
     else if (a.startsWith('--')) continue; // unknown flag: ignore
     else if (!target && existsSync(a) && statSync(a).isDirectory()) target = a;
+    else if (!jobDir && existsSync(a) && statSync(a).isDirectory()) jobDir = a;
     else if (!waivers && a.toLowerCase().endsWith('.json') && existsSync(a)) waivers = a;
     // any other positional is skipped silently
   }
-  return { target, waivers, json, facts, allowlist, dense };
+  return { target, jobDir, waivers, json, facts, allowlist, dense };
 }
 
 // ---------- main ----------
 function main() {
-  const { target, waivers, json, facts, allowlist, dense } = parseArgs(process.argv.slice(2));
+  const { target, jobDir: explicitJobDir, waivers, json, facts, allowlist, dense } = parseArgs(process.argv.slice(2));
   if (!target) {
-    process.stderr.write('usage: node scripts/gate.mjs <target-dir> [--waivers <file>] [--json] [--facts <facts.json>] [--allowlist <allowlist.json>] [--dense]\n');
+    process.stderr.write('usage: node scripts/gate.mjs <target-dir> [--waivers <file>] [--json] [--facts <facts.json>] [--allowlist <allowlist.json>] [--dense] [--job-dir <dir>]\n');
     process.exit(2);
   }
+  const resolved = resolveJobDir(target, explicitJobDir);
+  const jobDir = resolved.dir || null;
   const got = collectInputs(resolve(target));
-  const results = CHECKERS.map((name) => runChecker(name, inputsFor(name, got, resolve(target)), { facts, allowlist, dense }));
+  const results = CHECKERS.map((name) => runChecker(name, inputsFor(name, got, resolve(target), jobDir), { facts, allowlist, dense, jobDir }));
 
   const loaded = loadWaivers(waivers);
   // Apply valid waivers to uncovered FAIL / CANNOT-CHECK findings.
@@ -310,6 +359,14 @@ function main() {
     open.push({
       checker: 'gate',
       finding: { level: 'CANNOT-CHECK', rule: 'G-WALK', location: target, detail: p, waived: false },
+    });
+  }
+  // v2.1.1 (F7): a job dir that could not be resolved is the same shape
+  // — the gate must never silently run with zero image-first coverage.
+  if (resolved.error) {
+    open.push({
+      checker: 'gate',
+      finding: { level: 'CANNOT-CHECK', rule: 'G-JOBDIR', location: target, detail: resolved.error, waived: false },
     });
   }
   for (const w of loaded.waivers) {

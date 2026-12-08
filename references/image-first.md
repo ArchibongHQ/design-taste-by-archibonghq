@@ -220,6 +220,59 @@ answer is no, refine before output:
 20. Does the analysis record list text, type, spacing and colour per section?
 21. Does every image carry a provenance note (generated, supplied, detail)?
 
+## Slop allowance (v2.1.1)
+
+Eyebrows, uppercase tracked labels and decorative step numbering are
+what the slop gate bans — and they are also standard Persuade craft
+when they carry real information. The image-first method generates
+them, so an image-first Persuade/Experience job may keep them under a
+defined, recorded allowance — never by silently weakening the gate.
+
+The allowance is a top-level `slopAllowance` object in `analysis.json`:
+
+```json
+"slopAllowance": {
+  "devices": ["eyebrow", "uppercase-label", "numbering"],
+  "source": "reference images",
+  "note": "Eyebrows, uppercase tracked labels and step numbers appear in the hero and outline reference images and carry real information: the course identity and duration, and the week order of the four steps."
+}
+```
+
+Rules:
+
+- `devices` is a non-empty array drawn from exactly three names:
+  `eyebrow` (allows `S-KICKER`), `uppercase-label` (allows
+  `S-UPPERCASE`), `numbering` (allows `S-NUMBERING`). No other device
+  can be allowed; any other name makes the record malformed and the
+  gate fails loudly (`S-JOBDIR` CANNOT-CHECK).
+- `source` must be exactly `"reference images"` — generated and
+  user-supplied reference images are both reference images.
+- `note` is a non-empty string saying what information the devices
+  carry. A device that carries no information is not craft and does
+  not get the allowance.
+- The allowance applies only when the job records are real
+  (`job.json` with sections, `analysis.json` with a per-section
+  record) and `job.json` `mode` is `Persuade` or `Experience`.
+  Operate/Read never get it, even with a record present. A Persuade
+  page with no image-first records, and a job with no `slopAllowance`,
+  still fail these rules exactly as before.
+- The checker reports each allowed finding as `ALLOWED` with the
+  reason in the detail — it never deletes findings, so a pass shows
+  why it passed. The honest downside stands: this softens the slop
+  gate on the pages most prone to template looks; the mitigation is
+  the visual check plus this record.
+
+## The `--job-dir` flag (v2.1.1, F7)
+
+The gate learns where the job records live from `--job-dir <dir>`:
+an explicit flag wins; otherwise the target root when it holds
+`job.json`; otherwise exactly one immediate subdirectory of the
+target holding `job.json`; otherwise none. A sibling job dir must be
+passed explicitly. A `--job-dir` that does not exist or holds no
+`job.json`, and more than one subdirectory candidate, both fail
+loudly (`G-JOBDIR` CANNOT-CHECK) so a job can never silently get zero
+image-first coverage because of a subdirectory/sibling layout.
+
 ## Checker contract
 
 `scripts/image-first.mjs` judges presence, count, cap and records —

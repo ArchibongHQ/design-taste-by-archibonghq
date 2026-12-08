@@ -1,5 +1,5 @@
 name: design-taste
-version: 2.1.0
+version: 2.1.1
 title: Design Taste by ArchibongHQ
 description: Design with taste — one skill for every design job a coding agent does, in every mode including Persuade. Names the mode first, researches highly-rated related designs, writes a five-line direction, builds to one token system with a motion budget including scroll-driven Persuade motion, and checks the result against seven gates with 16 checkers. Includes the image-first route for Persuade/Experience work: one reference image per section, analysed before building, with the extracted design system recorded and checked. Built by Peter Archibong from named references (see references/provenance.md); covers reports, landing pages, dashboards, decks and social assets.
 category: Creation

@@ -1,0 +1,35 @@
+{
+  "sections": {
+    "hero": {
+      "text": "Eyebrow 'Evening pottery, four weeks' in letter-spaced small caps above the headline.",
+      "type": "Serif display headline, grotesque body.",
+      "spacing": "Generous section padding.",
+      "colour": "Cream background, ink text, clay accent.",
+      "images": [
+        {
+          "file": "hero.png",
+          "provenance": "generated"
+        }
+      ]
+    },
+    "outline": {
+      "text": "Four steps numbered 01 to 04, one per week of the course.",
+      "type": "Grotesque body, numbered step list.",
+      "spacing": "Plain vertical list.",
+      "colour": "Cream background, ink text.",
+      "images": [
+        {
+          "file": "outline.png",
+          "provenance": "generated"
+        }
+      ]
+    }
+  },
+  "slopAllowance": {
+    "devices": [
+      "sparkle"
+    ],
+    "source": "reference images",
+    "note": "Sparkles are in the images."
+  }
+}

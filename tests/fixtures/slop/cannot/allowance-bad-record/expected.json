@@ -1,0 +1,15 @@
+{
+  "exit": 2,
+  "argv": [
+    "index.html",
+    "."
+  ],
+  "contains": [
+    "CHECK slop",
+    "RESULT: CANNOT-CHECK",
+    "CANNOT-CHECK S-JOBDIR"
+  ],
+  "not_contains": [
+    "FAIL "
+  ]
+}

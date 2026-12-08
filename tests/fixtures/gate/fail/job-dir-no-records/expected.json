@@ -1,0 +1,11 @@
+{
+  "exit": 1,
+  "argv": [
+    "target",
+    "job"
+  ],
+  "contains": [
+    "GATE: OPEN",
+    "G-JOBDIR"
+  ]
+}

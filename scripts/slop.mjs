@@ -1,6 +1,18 @@
 #!/usr/bin/env node
 // slop.mjs — anti-pattern checker (reconciled findings).
 // Inputs: one or more HTML / CSS files. Reports patterns; never fixes.
+// v2.1.1 slop allowance (option (a), approved 8 Dec 2026): on a
+// Persuade/Experience image-first job, the eyebrow (S-KICKER), uppercase
+// tracked label (S-UPPERCASE) and decorative numbering (S-NUMBERING)
+// devices are ALLOWED when they come from the reference images —
+// recorded in the job's analysis.json as `slopAllowance` (devices +
+// source "reference images" + a note saying what information they
+// carry). An allowed finding is reported as ALLOWED, never deleted, so
+// a pass shows why it passed. Anything else — no records, no allowance
+// field, Operate/Read mode, a malformed record — fails exactly as
+// before. The job dir comes from --job-dir <dir> (or a positional
+// directory argument); a --job-dir with missing or broken records is
+// CANNOT-CHECK S-JOBDIR, never a silent pass.
 // Parser limits: the hand-rolled CSS parser below understands flat rule
 // sets plus @media and @keyframes. Nested rules (a `{` inside a rule body,
 // or `&` in a selector) cannot be attributed to a selector, so they are
@@ -11,17 +23,29 @@
 // script/style contents are kept as raw text. One-idea-per-screen on
 // Operate surfaces is NOT checked (deferred — needs a future --mode input).
 // Node stdlib only.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 
 const CHECKER = 'slop';
 const findings = [];
 const seen = new Set();
+// v2.1.1 allowance: rule -> device name, set by loadAllowance() when
+// the job records grant it. An allowed FAIL is reported ALLOWED, never
+// dropped, with the allowance reason in the detail.
+const ALLOWED_DEVICE_RULES = { eyebrow: 'S-KICKER', 'uppercase-label': 'S-UPPERCASE', numbering: 'S-NUMBERING' };
+const allowedRules = new Map();
+let allowanceNote = '';
 function add(level, rule, location, detail) {
-  const d = String(detail).replace(/\s+/g, ' ').trim();
-  const key = level + '|' + rule + '|' + location + '|' + d;
+  const d0 = String(detail).replace(/\s+/g, ' ').trim();
+  let lv = level, d = d0;
+  if (level === 'FAIL' && allowedRules.has(rule)) {
+    lv = 'ALLOWED';
+    d = d0 + ' — allowed: ' + allowedRules.get(rule) + ' from reference images (analysis.json slopAllowance: ' + allowanceNote + ')';
+  }
+  const key = lv + '|' + rule + '|' + location + '|' + d;
   if (seen.has(key)) return;
   seen.add(key);
-  findings.push({ level, rule, location, detail: d });
+  findings.push({ level: lv, rule, location, detail: d });
 }
 function computeResult() {
   if (findings.some(f => f.level === 'FAIL')) return 'FAIL';
@@ -553,11 +577,83 @@ function checkHtml(html, file) {
   }
 }
 
+// ---- slop allowance (v2.1.1) ----
+function readAllowanceJson(path) {
+  let raw;
+  try {
+    raw = readFileSync(path, 'utf8');
+  } catch (e) {
+    return { status: e && e.code === 'ENOENT' ? 'missing' : 'unreadable', error: e.message };
+  }
+  try {
+    return { status: 'ok', value: JSON.parse(raw) };
+  } catch (e) {
+    return { status: 'unreadable', error: path + ' is not valid JSON: ' + e.message };
+  }
+}
+function loadAllowance(jobDir) {
+  // Fail-closed: any problem with the records is CANNOT-CHECK S-JOBDIR
+  // (blocks the gate), never a silent grant or a silent denial.
+  const job = readAllowanceJson(join(jobDir, 'job.json'));
+  if (job.status === 'missing') { add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'no job.json in the job directory — the allowance needs a job record'); return; }
+  if (job.status !== 'ok') { add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'job.json unreadable: ' + job.error); return; }
+  if (!job.value || typeof job.value !== 'object' || Array.isArray(job.value) || !Array.isArray(job.value.sections) || !job.value.sections.some(s => typeof s === 'string' && s.trim())) {
+    add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'job.json lists no sections — not a verifiable image-first job'); return;
+  }
+  const analysis = readAllowanceJson(join(jobDir, 'analysis.json'));
+  if (analysis.status === 'missing') { add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'no analysis.json in the job directory — the allowance needs an analysis record'); return; }
+  if (analysis.status !== 'ok') { add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'analysis.json unreadable: ' + analysis.error); return; }
+  if (!analysis.value || typeof analysis.value !== 'object' || Array.isArray(analysis.value) || !analysis.value.sections || typeof analysis.value.sections !== 'object' || Array.isArray(analysis.value.sections) || Object.keys(analysis.value.sections).length === 0) {
+    add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'analysis.json has no per-section record — not a verifiable image-first job'); return;
+  }
+  const allowance = analysis.value.slopAllowance;
+  if (allowance === undefined) return; // no allowance recorded: ordinary behaviour, no finding
+  if (!allowance || typeof allowance !== 'object' || Array.isArray(allowance)) {
+    add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'slopAllowance malformed: expected an object {devices, source, note}'); return;
+  }
+  if (!Array.isArray(allowance.devices) || allowance.devices.length === 0 || allowance.devices.some(d => typeof d !== 'string' || !ALLOWED_DEVICE_RULES[d])) {
+    add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'slopAllowance malformed: devices must be a non-empty array drawn from eyebrow, uppercase-label, numbering'); return;
+  }
+  if (allowance.source !== 'reference images') {
+    add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'slopAllowance malformed: source must be "reference images"'); return;
+  }
+  if (typeof allowance.note !== 'string' || !allowance.note.trim()) {
+    add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'slopAllowance malformed: note must be a non-empty string saying what information the devices carry'); return;
+  }
+  const mode = job.value.mode;
+  if (mode !== 'Persuade' && mode !== 'Experience') {
+    // Operate/Read (or an undeclared mode) never get the allowance;
+    // the devices still FAIL as before. WARN only, so the record's
+    // presence is visible without blocking on its own.
+    add('WARN', 'S-ALLOWANCE', jobDir, 'slopAllowance recorded but mode is ' + (typeof mode === 'string' && mode ? mode : 'undeclared') + ' — the allowance applies to Persuade/Experience image-first jobs only; eyebrow, uppercase-label and numbering devices still fail');
+    return;
+  }
+  for (const d of allowance.devices) allowedRules.set(ALLOWED_DEVICE_RULES[d], d);
+  allowanceNote = allowance.note.trim();
+}
+
 // ---- main ----
 function main() {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
-  const inputs = args.filter(a => a !== '--json');
+  let jobDir = null;
+  const inputs = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === '--json') continue;
+    else if (a === '--job-dir') jobDir = args[++i] || null;
+    else if (a.startsWith('--job-dir=')) jobDir = a.slice('--job-dir='.length);
+    else if (a.startsWith('--')) { add('CANNOT-CHECK', 'S-JOBDIR', '-', 'unknown flag: ' + a + ' — usage: slop.mjs [--json] [--job-dir <dir>] <files...>'); }
+    else {
+      let isDir = false;
+      try { isDir = statSync(a).isDirectory(); } catch { isDir = false; }
+      if (isDir) {
+        if (jobDir !== null) add('CANNOT-CHECK', 'S-JOBDIR', '-', 'more than one job directory given — usage: slop.mjs [--json] [--job-dir <dir>] <files...>');
+        else jobDir = a;
+      } else inputs.push(a);
+    }
+  }
+  if (jobDir !== null) loadAllowance(jobDir);
   if (inputs.length === 0) {
     add('CANNOT-CHECK', 'S-NOINPUT', '-', 'no input files given');
     emit(json);

@@ -93,3 +93,45 @@ motion cues vs the motion budget, "generate first, always" vs
 research-first, "implement to match" vs the token gate), the skill
 wins and the resolution is recorded in `references/image-first.md`
 and SKILL.md §2a.
+
+## Slop allowance + --job-dir (v2.1.1) — decision record, 8 Dec 2026
+
+**Decision (approved by Peter, 8 Dec 2026 ~08:34 WAT — option (a)):
+on Persuade image-first jobs, eyebrows, uppercase tracked labels and
+decorative step numbering are ALLOWED when they come from the
+reference images — a defined, recorded allowance, not a silent
+weakening of the slop gate.**
+
+**Why:** the image-first route (v2.1.0) generates exactly what the
+slop gate bans. The Kiln smoke build gated OPEN on slop 14
+(S-UPPERCASE x3, S-KICKER x3, S-NUMBERING x8) with no way to pass
+without gutting its own references or waiving the fails — both bad
+options. The devices are standard Persuade craft, not filler, when
+they carry real information (section identity, label hierarchy, step
+order).
+
+**What was built:** a `slopAllowance` record in `analysis.json`
+(`devices` from `eyebrow` / `uppercase-label` / `numbering`,
+`source` exactly `"reference images"`, a `note` stating the
+information carried); `slop.mjs` reports allowed findings as
+`ALLOWED`, never deletes them; Persuade/Experience only, records
+required, fail-closed on malformed records (`S-JOBDIR`
+CANNOT-CHECK); Operate/Read never get it (devices still FAIL, plus a
+`S-ALLOWANCE` WARN). The missing `--job-dir` gate flag (open item
+F7) was decided and implemented alongside: explicit `--job-dir`
+wins, then the target root, then exactly one immediate subdirectory
+holding `job.json`; siblings must be passed explicitly; an
+unresolvable job dir fails loudly as `G-JOBDIR` CANNOT-CHECK, so a
+job can never silently get zero image-first coverage.
+
+**Honest downside, preserved:** this softens the slop gate on the
+pages most prone to template looks. The mitigation is the visual
+check plus the analysis record — and the allowance is per-job and
+recorded, so a page that never records it still fails.
+
+**Verification:** full suite `node tests/run.mjs` (7 new cases:
+slop allowance-granted / denied-no-records / denied-operate /
+bad-record; gate job-dir-subdir / job-dir-sibling /
+job-dir-no-records); Kiln smoke build re-gated after the fix —
+slop PASS with 14 ALLOWED findings (was OPEN on slop 14); a
+non-image-first Persuade control page still fails slop.

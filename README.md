@@ -1,6 +1,6 @@
 # Design Taste by ArchibongHQ
 
-Version: 2.1.0
+Version: 2.1.1
 
 One skill for every design job. It names the mode first, researches highly-rated related designs, writes a five-line direction, builds to one token system with a motion budget, and checks the result against seven gates. Built from scratch by Peter Archibong.
 
@@ -25,11 +25,15 @@ Full procedure: [`SKILL.md`](SKILL.md). Worked examples: [`examples/ops-dashboar
 
 For Persuade and Experience jobs where the request is mainly about visual quality, the work may run image-first (SKILL.md §2a, full method in `references/image-first.md`): infer the sections, generate one reference image per section before any code (one image per section, max 12 sections), analyse every image against a fixed list (text, typography, spacing, colour, components, layout), record the extracted design system in `analysis.json`, then build to match the references. The `image-first` checker (Gate 6) judges presence, count, cap and records — never visual fidelity, which stays judge-only. User-supplied reference images are accepted in all four modes.
 
-## Scripts — the automated check (v2.1.0)
+## Slop allowance (v2.1.1)
+
+Eyebrows, uppercase tracked labels and decorative step numbering are what the slop gate bans — and standard Persuade craft when they carry real information. On an image-first Persuade or Experience job they are allowed when, and only when, they come from the reference images, recorded in `analysis.json` as `slopAllowance` (`devices` from `eyebrow`, `uppercase-label`, `numbering`; `source` exactly `"reference images"`; a `note` saying what information they carry). The checker reports each allowed finding as `ALLOWED`, never deletes it. A Persuade page with no image-first records, a job with no `slopAllowance`, or any Operate/Read page still fails these rules exactly as before. The gate learns where the job records live from `--job-dir <dir>` (explicit flag wins; otherwise the target root, otherwise exactly one immediate subdirectory holding `job.json`; a sibling must be passed explicitly; an unresolvable job dir fails loudly as `G-JOBDIR`).
+
+## Scripts — the automated check (v2.1.1)
 
 Run the whole gate with one command over a directory holding the built page (`*.css`, `*.html`, `dom.json`, `screenshots/`):
 
-`node scripts/check.mjs <target-dir> [--waivers <file>] [--facts <facts.json>] [--allowlist <allowlist.json>] [--dense]`
+`node scripts/check.mjs <target-dir> [--waivers <file>] [--facts <facts.json>] [--allowlist <allowlist.json>] [--dense] [--job-dir <dir>]`
 
 Exit codes: 0 pass, 1 fail, 2 cannot-check (a checker with no matching input reports CANNOT-CHECK, never PASS). The gate prints `GATE: PASS` (exit 0), `GATE: DONE` (every fail / cannot-check covered by a waiver, exit 0), or `GATE: OPEN` (exit 1). Checkers report; they never fix — nothing is edited in place.
 
@@ -45,7 +49,7 @@ Exit codes: 0 pass, 1 fail, 2 cannot-check (a checker with no matching input rep
 - `contrast.mjs` — Gate 1: WCAG AA contrast on text/background pairs.
 - `tokens.mjs` — the token system: font families, body sizes, spacing scale, radii, one accent.
 - `copy-lint.mjs` — Gate 5: copy rules (hype, unverified claims, greetings, periods, sentence case).
-- `slop.mjs` — generic/template patterns: emoji badges, gradient glow, motion slop, structure slop.
+- `slop.mjs` — generic/template patterns: emoji badges, gradient glow, motion slop, structure slop. S-KICKER, S-UPPERCASE and S-NUMBERING are allowed on a Persuade/Experience image-first job only when recorded in the job's `slopAllowance` — reported `ALLOWED`, never deleted.
 - `motion.mjs` — Gate 4: motion properties, curves, durations, entrances, reduced motion.
 - `perf.mjs` — Gate 2: static weight ≤ 350 KiB, zero external requests on load, WebGL limits.
 - `mobile.mjs` — Gate 3: mobile geometry from a DOM dump (overflow, tap targets, columns).

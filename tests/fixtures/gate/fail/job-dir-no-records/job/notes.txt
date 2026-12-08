@@ -1,0 +1,1 @@
+The image-first records live elsewhere; this directory holds no job.json, so the gate must fail loudly (G-JOBDIR) instead of running with zero image-first coverage.

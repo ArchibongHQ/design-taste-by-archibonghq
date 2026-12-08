@@ -1,0 +1,16 @@
+{
+  "exit": 1,
+  "argv": [
+    "index.html",
+    "style.css",
+    "."
+  ],
+  "contains": [
+    "CHECK slop",
+    "RESULT: FAIL",
+    "FAIL S-KICKER",
+    "FAIL S-UPPERCASE",
+    "FAIL S-NUMBERING",
+    "WARN S-ALLOWANCE"
+  ]
+}
