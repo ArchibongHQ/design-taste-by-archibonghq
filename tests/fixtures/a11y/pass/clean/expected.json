@@ -1,0 +1,12 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK a11y",
+    "RESULT: PASS",
+    "A-BASICS"
+  ],
+  "not_contains": [
+    "FAIL "
+  ],
+  "json": true
+}

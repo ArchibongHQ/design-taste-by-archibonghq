@@ -1,0 +1,18 @@
+{
+  "exit": 0,
+  "argv": [
+    "."
+  ],
+  "contains": [
+    "CHECK image-first",
+    "RESULT: PASS",
+    "IF-COUNT",
+    "IF-ANALYSIS",
+    "IF-CROP"
+  ],
+  "not_contains": [
+    "FAIL ",
+    "CANNOT-CHECK"
+  ],
+  "json": true
+}

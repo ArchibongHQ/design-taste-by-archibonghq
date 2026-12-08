@@ -1,0 +1,16 @@
+{
+  "exit": 2,
+  "argv": [
+    "."
+  ],
+  "contains": [
+    "RESULT: CANNOT-CHECK",
+    "IF-EMPTY"
+  ],
+  "not_contains": [
+    "IF-COUNT",
+    "IF-ANALYSIS",
+    "FAIL "
+  ],
+  "json": true
+}

@@ -1,0 +1,12 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK scroll",
+    "RESULT: FAIL",
+    "SC-SCENE",
+    "SC-SCRUB",
+    "SC-TRAVEL",
+    "SC-PEAK",
+    "SC-REDUCED"
+  ]
+}

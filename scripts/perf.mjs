@@ -177,6 +177,25 @@ function checkPerf(html, file) {
     }
   }
   for (const { url, line } of externalRefs) add('FAIL', 'P-EXTERNAL', file + ':' + line, 'external request on load: ' + url);
+  // P-IMAGE / P-FONT (v2.0.0): weigh local image and font assets that
+  // were resolved above. Only files actually referenced from this HTML
+  // file are weighed; a missing file already fired P-MISSING above.
+  let fontBytes = 0, fontCount = 0;
+  for (const canon of counted) {
+    let st;
+    try { st = statSync(canon); } catch { continue; }
+    const lower = canon.toLowerCase();
+    const isFont = /\.(woff2?|ttf|otf|eot)$/.test(lower);
+    const isImage = /\.(png|jpe?g|webp|avif|gif|svg)$/.test(lower);
+    if (isFont) { fontCount++; fontBytes += st.size; }
+    if (isImage) {
+      const hero = /hero/i.test(canon);
+      const limit = hero ? 409600 : 256000;
+      if (st.size > limit) add('FAIL', 'P-IMAGE', file, 'image ' + canon.split('/').pop() + ' is ' + (st.size / 1024).toFixed(0) + ' KB — ' + (hero ? 'hero images stay under 400 KB' : 'images stay under 250 KB'));
+    }
+  }
+  if (fontCount > 6 || fontBytes > 327680) add('FAIL', 'P-FONT', file, fontCount + ' font file(s), ' + (fontBytes / 1024).toFixed(0) + ' KB total — at most 6 files / 320 KB');
+  else if (fontCount > 0) add('PASS', 'P-FONT', file, fontCount + ' font file(s), ' + (fontBytes / 1024).toFixed(0) + ' KB total within budget');
   if (weightKnown) {
     if (weight > WEIGHT_LIMIT) add('FAIL', 'P-WEIGHT', file, 'static weight ' + (weight / 1024).toFixed(1) + ' KB exceeds ~350 KB');
     else add('PASS', 'P-WEIGHT', file, 'static weight ' + (weight / 1024).toFixed(1) + ' KB within ~350 KB');

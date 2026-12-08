@@ -230,7 +230,11 @@ function firstTopLevel(value) {
 function main() {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
-  const inputs = args.filter((a) => a !== '--json');
+  // v2.0.0 (audit §12.5): a 4th body size is allowed only for a dense
+  // dashboard the brief requests, declared with --dense. Without it the
+  // checker fails any 4th size, as before.
+  let dense = args.includes('--dense');
+  const inputs = args.filter((a) => a !== '--json' && a !== '--dense');
   const files = [];
   for (const f of inputs) {
     if (existsSync(f)) files.push(f);
@@ -270,6 +274,10 @@ function main() {
       add('CANNOT-CHECK', 'T-ACCENT', file, 'input file is unreadable');
       continue;
     }
+    // v2.0.0: a `/* dense-dashboard */` comment in the CSS is the same
+    // declaration as --dense (the test runner resolves argv entries
+    // against the case dir, so a flag cannot travel that way).
+    if (/\/\*[\s\S]*?dense-dashboard[\s\S]*?\*\//.test(content)) dense = true;
     const parsed = parseCss(content);
     parsedFiles.push({ file, parsed });
     for (const c of parsed.exotic) {
@@ -461,8 +469,10 @@ function main() {
   } else if (families.size > 0) {
     add('PASS', 'T-FAMILIES', firstFile, `${families.size} font ${families.size === 1 ? 'family' : 'families'} (${[...families.values()].join(', ')})`);
   }
-  if (bodySizes.size > 3) {
-    add('FAIL', 'T-BODY-SIZES', firstFile, `${bodySizes.size} body sizes (${[...bodySizes].sort((a, b) => a - b).map((n) => n + 'px').join(', ')}) — max 3`);
+  if (bodySizes.size > 3 && !(dense && bodySizes.size === 4)) {
+    add('FAIL', 'T-BODY-SIZES', firstFile, `${bodySizes.size} body sizes (${[...bodySizes].sort((a, b) => a - b).map((n) => n + 'px').join(', ')}) — max 3 (4th size needs --dense: a dense dashboard the brief requests)`);
+  } else if (bodySizes.size === 4 && dense) {
+    add('PASS', 'T-BODY-SIZES', firstFile, `${bodySizes.size} body sizes (${[...bodySizes].sort((a, b) => a - b).map((n) => n + 'px').join(', ')}) — 4th size allowed with --dense`);
   } else if (bodySizes.size > 0) {
     add('PASS', 'T-BODY-SIZES', firstFile, `${bodySizes.size} body sizes (${[...bodySizes].sort((a, b) => a - b).map((n) => n + 'px').join(', ')})`);
   }

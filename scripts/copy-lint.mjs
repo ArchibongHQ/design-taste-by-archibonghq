@@ -23,7 +23,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 
 const CHECKER = 'copy-lint';
-const HYPE = ['supercharge', 'seamless', 'unlock', 'magic', 'revolutionize', 'game-changing'];
+const HYPE = ['supercharge', 'seamless', 'unlock', 'magic', 'revolutionize', 'game-changing', 'elevate', 'reimagined', 'AI-powered']; // v2.0.0: Gemini additions (audit §8)
 const CLAIMS = [
   { re: /\bbest\b/i, label: 'best' },
   { re: /\bfastest\b/i, label: 'fastest' },

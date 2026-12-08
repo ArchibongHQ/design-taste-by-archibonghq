@@ -1,0 +1,10 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK tokens",
+    "RESULT: PASS",
+    "T-BODY-SIZES",
+    "4th size allowed"
+  ],
+  "json": true
+}

@@ -1,0 +1,16 @@
+{
+  "exit": 2,
+  "argv": [
+    ".",
+    "extra"
+  ],
+  "contains": [
+    "RESULT: CANNOT-CHECK",
+    "IF-EMPTY",
+    "more than one job directory"
+  ],
+  "not_contains": [
+    "IF-COUNT"
+  ],
+  "json": true
+}

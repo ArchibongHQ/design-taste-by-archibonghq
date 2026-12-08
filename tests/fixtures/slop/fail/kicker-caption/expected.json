@@ -1,0 +1,9 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK slop",
+    "RESULT: FAIL",
+    "S-KICKER",
+    "S-CAPTION"
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "sections": {
+    "hero": {
+      "text": "Headline and supporting copy for the hero section, plus its call to action.",
+      "type": "Display sans for the headline, body sans for supporting copy, one weight step between them.",
+      "spacing": "Generous section padding, headline to supporting copy one step, copy to button two steps.",
+      "colour": "Warm neutral background, ink text, one amber accent reserved for the action.",
+      "images": [
+        {
+          "file": "hero.png",
+          "provenance": "generated"
+        }
+      ]
+    },
+    "trust-bar": {
+      "text": "Headline and supporting copy for the trust-bar section, plus its call to action.",
+      "type": "Display sans for the headline, body sans for supporting copy, one weight step between them.",
+      "spacing": "Generous section padding, headline to supporting copy one step, copy to button two steps.",
+      "colour": "Warm neutral background, ink text, one amber accent reserved for the action.",
+      "images": [
+        {
+          "file": "trust-bar.png",
+          "provenance": "generated"
+        }
+      ]
+    },
+    "features": {
+      "text": "Headline and supporting copy for the features section, plus its call to action.",
+      "type": "Display sans for the headline, body sans for supporting copy, one weight step between them.",
+      "spacing": "Generous section padding, headline to supporting copy one step, copy to button two steps.",
+      "colour": "Warm neutral background, ink text, one amber accent reserved for the action.",
+      "images": [
+        {
+          "file": "features.png",
+          "provenance": "generated"
+        }
+      ]
+    },
+    "showcase": {
+      "text": "Headline and supporting copy for the showcase section, plus its call to action.",
+      "type": "Display sans for the headline, body sans for supporting copy, one weight step between them.",
+      "spacing": "Generous section padding, headline to supporting copy one step, copy to button two steps.",
+      "colour": "Warm neutral background, ink text, one amber accent reserved for the action.",
+      "images": [
+        {
+          "file": "showcase.png",
+          "provenance": "generated"
+        }
+      ]
+    },
+    "benefits": {
+      "text": "Headline and supporting copy for the benefits section, plus its call to action.",
+      "type": "Display sans for the headline, body sans for supporting copy, one weight step between them.",
+      "spacing": "Generous section padding, headline to supporting copy one step, copy to button two steps.",
+      "colour": "Warm neutral background, ink text, one amber accent reserved for the action.",
+      "images": [
+        {
+          "file": "benefits.png",
+          "provenance": "generated"
+        }
+      ]
+    },
+    "testimonials": {
+      "text": "Headline and supporting copy for the testimonials section, plus its call to action.",
+      "type": "Display sans for the headline, body sans for supporting copy, one weight step between them.",
+      "spacing": "Generous section padding, headline to supporting copy one step, copy to button two steps.",
+      "colour": "Warm neutral background, ink text, one amber accent reserved for the action.",
+      "images": [
+        {
+          "file": "testimonials.png",
+          "provenance": "generated"
+        }
+      ]
+    },
+    "pricing": {
+      "text": "Headline and supporting copy for the pricing section, plus its call to action.",
+      "type": "Display sans for the headline, body sans for supporting copy, one weight step between them.",
+      "spacing": "Generous section padding, headline to supporting copy one step, copy to button two steps.",
+      "colour": "Warm neutral background, ink text, one amber accent reserved for the action.",
+      "images": [
+        {
+          "file": "pricing.png",
+          "provenance": "generated"
+        }
+      ]
+    },
+    "cta": {
+      "text": "Headline and supporting copy for the cta section, plus its call to action.",
+      "type": "Display sans for the headline, body sans for supporting copy, one weight step between them.",
+      "spacing": "Generous section padding, headline to supporting copy one step, copy to button two steps.",
+      "colour": "Warm neutral background, ink text, one amber accent reserved for the action.",
+      "images": [
+        {
+          "file": "cta.png",
+          "provenance": "generated"
+        }
+      ]
+    }
+  }
+}

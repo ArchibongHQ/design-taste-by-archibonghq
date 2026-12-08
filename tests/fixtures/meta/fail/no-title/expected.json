@@ -1,0 +1,9 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK meta",
+    "RESULT: FAIL",
+    "M-TITLE",
+    "M-LANG"
+  ]
+}

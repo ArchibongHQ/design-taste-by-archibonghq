@@ -38,7 +38,7 @@ Pick one ramp, tinted toward the World. Dark surfaces never read as a colour on 
 | Secondary text | #A1A1A6 | #AAA398 | #A3A9B8 |
 | Muted text and icons | #85858B | #8A847A | #7A8296 |
 
-The house ramp is the ink column, with surfaces #111827 / #1A2233 / #232F45 and muted #9AA4B2.
+The house ramp is a variant of the ink column, tuned for the products this skill usually serves: page `#0B1120`, surfaces `#111827` / `#1A2233` / `#232F45`, muted `#9AA4B2`. The table's ink column (`#1A1E28` raised, `#7A8296` muted) is the generic ink ramp; the house ramp above is the one the house uses. Where the two disagree, the house ramp wins on house work. (v2.0.0 reconciliation of audit §12.6 — v1 stated both with no note on which wins.)
 
 ### Light
 
@@ -72,13 +72,23 @@ Semantic colours, toned to sit inside any ramp: positive #4CC38A dark / #16A34A 
 
 ## Type
 
-Pick by the character in the direction. One interface family + at most one partner (mono for figures/meta, or a display face for large headlines only).
+Pick by the character in the direction. One interface family + at most one partner (mono for figures/meta, or a display face for large headlines only). Type-family starting points (from Unslop's table, restored in v2.0.0 — audit §4; pick by character, never by habit):
+
+| Character | Interface | Partner |
+|---|---|---|
+| Neutral / technical | Geist, Inter, IBM Plex Sans | IBM Plex Mono, JetBrains Mono |
+| Warm / editorial | Instrument Sans, DM Sans, Figtree | Newsreader, Instrument Serif, Fraunces |
+| Expressive / display-led | Space Grotesk, Bricolage Grotesque | — (display face for large headlines only) |
+
+Inter is a starting point, not a default: it is the most-used face in AI-generated pages and reads as a non-decision. Reach for Geist, Archivo, Outfit, Satoshi, or Cabinet Grotesk first, or the brand's own face. A serif is not a synonym for premium. `font-variant-numeric: tabular-nums` on the body font is the default for figures; a separate mono family is the partner within the 2, not a third family.
 
 | Use | Size | Line height | Weight |
 |---|---|---|---|
 | Small labels, meta, counts | 12 | 16 | 400, mono welcome |
 | Secondary text, captions | 13–14 | 20 | 400 |
 | Body, nav items | 14–15 | 20–22 | 400–500 |
+
+At most 3 body sizes; a 4th only for a dense dashboard the brief requests, declared with `--dense` when running the gate (v2.0.0, audit §12.5 — v1 prose allowed it and the checker failed it). Body measure 45–75ch (62ch default); display max 6rem. More space above a heading than below it.
 | Logo wordmark | 16–18 | 1 | 500–600 |
 | Hero subhead | 18–20 | 28–30 | 400, secondary colour, at most 36rem wide |
 | Card figures | 28–32 | 1 | 500, tabular |
@@ -106,3 +116,7 @@ One set, 16 or 18px, 1.5 stroke, colour of the muted or secondary text role, 8�
 
 - Dark: surface steps + hairline. An active row may carry `inset 0 1px 0 rgba(255,255,255,0.12)`.
 - Light: `0 1px 2px rgba(0,0,0,0.05)` for small things, `0 8px 24px rgba(0,0,0,0.06)` for floating ones.
+
+---
+
+*Token values adapted from Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. Credit kept in copies and adaptations, as the licence requires.*

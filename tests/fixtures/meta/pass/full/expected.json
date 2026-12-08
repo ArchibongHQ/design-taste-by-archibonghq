@@ -1,0 +1,12 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK meta",
+    "RESULT: PASS",
+    "M-TITLE"
+  ],
+  "not_contains": [
+    "FAIL "
+  ],
+  "json": true
+}

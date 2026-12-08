@@ -1,0 +1,15 @@
+{
+  "exit": 2,
+  "argv": [
+    "."
+  ],
+  "contains": [
+    "RESULT: CANNOT-CHECK",
+    "IF-COUNT",
+    "job.json missing"
+  ],
+  "not_contains": [
+    "IF-EMPTY"
+  ],
+  "json": true
+}

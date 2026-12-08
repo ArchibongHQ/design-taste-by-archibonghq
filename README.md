@@ -1,6 +1,6 @@
 # Design Taste by ArchibongHQ
 
-Version: 1.1.1
+Version: 2.1.0
 
 One skill for every design job. It names the mode first, researches highly-rated related designs, writes a five-line direction, builds to one token system with a motion budget, and checks the result against seven gates. Built from scratch by Peter Archibong.
 
@@ -21,16 +21,27 @@ It was built from scratch from a behaviour spec (`SPEC.md` in the build record, 
 
 Full procedure: [`SKILL.md`](SKILL.md). Worked examples: [`examples/ops-dashboard.md`](examples/ops-dashboard.md) (an operations dashboard) and [`examples/landing-dashboard.md`](examples/landing-dashboard.md).
 
-## Scripts — the automated check (v1.1.0)
+## Image-first route (v2.1.0)
+
+For Persuade and Experience jobs where the request is mainly about visual quality, the work may run image-first (SKILL.md §2a, full method in `references/image-first.md`): infer the sections, generate one reference image per section before any code (one image per section, max 12 sections), analyse every image against a fixed list (text, typography, spacing, colour, components, layout), record the extracted design system in `analysis.json`, then build to match the references. The `image-first` checker (Gate 6) judges presence, count, cap and records — never visual fidelity, which stays judge-only. User-supplied reference images are accepted in all four modes.
+
+## Scripts — the automated check (v2.1.0)
 
 Run the whole gate with one command over a directory holding the built page (`*.css`, `*.html`, `dom.json`, `screenshots/`):
 
-`node scripts/check.mjs <target-dir> [--waivers <file>]`
+`node scripts/check.mjs <target-dir> [--waivers <file>] [--facts <facts.json>] [--allowlist <allowlist.json>] [--dense]`
 
 Exit codes: 0 pass, 1 fail, 2 cannot-check (a checker with no matching input reports CANNOT-CHECK, never PASS). The gate prints `GATE: PASS` (exit 0), `GATE: DONE` (every fail / cannot-check covered by a waiver, exit 0), or `GATE: OPEN` (exit 1). Checkers report; they never fix — nothing is edited in place.
 
 - `check.mjs` — the single command; runs the gate and relays its output and exit code unchanged.
-- `gate.mjs` — runs checkers 2–10 over the target, applies waivers, prints the verdict.
+- `gate.mjs` — runs the 16 checkers over the target, applies waivers, prints the verdict.
+- `scroll.mjs` — Gate 4 (Persuade): pinned-scene geometry, scrub manifest and travel, scrub smoothing, parallax rates, theme-morph count, peak-moment count, reduced-motion still alternative.
+- `rows.mjs` — table-row visibility: a row covered by another element (e.g. a sticky header) FAILs.
+- `inner-overflow.mjs` — document + inner-container overflow at 320px and 390px, naming the clipping container.
+- `persuade.mjs` — Persuade-mode quality: hero visual, offer CTA target, FAQ fact coverage, invented completion claims. A page with no offer and no FAQ is CANNOT-CHECK (not Persuade-mode), not a failure.
+- `a11y.mjs` — accessibility basics: accessible names, keyboard reachability, focus, semantics, forms, announcements, alt text, `lang`, skip link.
+- `meta.mjs` — head/metadata: title and `lang` are FAILs when missing; description, canonical, OG/Twitter cards, favicon, `theme-color` are WARNs when missing.
+- `image-first.mjs` — Gate 6: image-first route records — one reference image per section, ≤12 sections, a complete analysis record, a provenance note per image. Judges presence, count, cap and records — never visual fidelity, which stays judge-only.
 - `contrast.mjs` — Gate 1: WCAG AA contrast on text/background pairs.
 - `tokens.mjs` — the token system: font families, body sizes, spacing scale, radii, one accent.
 - `copy-lint.mjs` — Gate 5: copy rules (hype, unverified claims, greetings, periods, sentence case).

@@ -9,10 +9,15 @@
 // contents are neither checked nor reported. Duration classification is by
 // selector/class name only, per the spec; M-ENTRANCE is the documented
 // heuristic (distinct animation-name values matching
-// /fade|enter|rise|slide-in|appear/i, at most one). Colour transitions are
-// treated as disallowed properties by M-PROP as written, even though the
-// curve table blesses `ease` for hover/colour — that tension is a spec
-// question, not something this checker resolves on its own.
+// /fade|enter|rise|slide-in|appear/i, at most one). v2.0.0 resolves the
+// colour contradiction (audit §12.4) in favour of the curve table:
+// colour transitions (color/background-color/border-color/outline-color/
+// fill/stroke) are ALLOWED for hover/colour changes with `ease`.
+// M-REVEAL: reveal animations over 300ms, or with translateY over 24px,
+// fail. M-ORIGIN (WARN): a popover/menu/dropdown/tooltip that animates
+// transform without a transform-origin. Springs: CSS overshoot beziers
+// stay banned (S-SPRING in slop.mjs); configured JS springs for
+// gestures/drag are out of this checker's scope, not banned by it.
 // Node stdlib only.
 import { readFileSync, existsSync } from 'node:fs';
 
@@ -181,7 +186,7 @@ function isTime(tok) { return parseTime(tok) !== null; }
 const TIMING_KEYWORDS = new Set(['ease', 'ease-in', 'ease-out', 'ease-in-out', 'linear', 'step-start', 'step-end']);
 function isTiming(tok) { return TIMING_KEYWORDS.has(tok) || /^(cubic-bezier|steps|frames)\(/.test(tok); }
 const ANIM_KEYWORDS = new Set(['infinite', 'normal', 'reverse', 'alternate', 'alternate-reverse', 'none', 'forwards', 'backwards', 'both', 'running', 'paused']);
-const ALLOWED_BEZIERS = [[0.22, 1, 0.36, 1], [0.23, 1, 0.32, 1], [0.77, 0, 0.175, 1], [0.32, 0.72, 0, 1]];
+const ALLOWED_BEZIERS = [[0.22, 1, 0.36, 1], [0.23, 1, 0.32, 1], [0.77, 0, 0.175, 1], [0.32, 0.72, 0, 1], [0.2, 0.8, 0.2, 1]]; // v2.0.0: TasteSkill's own UI curve (audit §3) was failing M-CURVE
 function bezierParams(tok) {
   const m = tok.match(/^cubic-bezier\(\s*([^)]*)\)$/);
   if (!m) return null;
@@ -220,7 +225,7 @@ function parseAnimationItem(item) {
   }
   return out;
 }
-const ALLOWED_PROPS = new Set(['transform', 'opacity', 'clip-path']);
+const ALLOWED_PROPS = new Set(['transform', 'opacity', 'clip-path', 'color', 'background-color', 'border-color', 'outline-color', 'fill', 'stroke']); // v2.0.0: colour props allowed for hover/colour (audit §12.4)
 const COLOR_PROPS = new Set(['color', 'background-color', 'border-color', 'outline-color', 'fill', 'stroke']);
 function keyframeProps(keyframes, name) {
   const frames = keyframes.get(name);
@@ -260,7 +265,10 @@ function checkMotion(parsed, file) {
             if (/^-?0(\.0+)?$/.test(t)) return 0; // unitless 0 is 0s
             return parseTime(t);
           });
-          if (vals.length && vals.every((ms) => ms === 0)) reducedRemoves = true;
+          // v2.0.0: durations of 0.01ms count as removal — the reduced-motion
+          // snippet in references/motion.md zeroes durations to 0.01ms
+          // (gentler, not zero) rather than killing transitions outright.
+          if (vals.length && vals.every((ms) => ms <= 1)) reducedRemoves = true;
           else reducedKeeps = true;
         } else if (d.prop === 'transition-property' || d.prop === 'animation-name') {
           if (splitTopLevel(d.value).every((v) => v.trim() === 'none')) reducedRemoves = true;
@@ -297,7 +305,7 @@ function checkMotion(parsed, file) {
         if (t.property === 'height' && isAccordion) {
           add('PASS', 'M-PROP', file + ':' + t.line, 'accordion height exception — height allowed on "' + sel + '"');
         } else {
-          add('FAIL', 'M-PROP', file + ':' + t.line, 'animates ' + t.property + ' — transform/opacity only (+ clip-path, accordion height)');
+          add('FAIL', 'M-PROP', file + ':' + t.line, 'animates ' + t.property + ' — transform/opacity/colour only (+ clip-path, accordion height)');
         }
       }
     }
@@ -307,7 +315,7 @@ function checkMotion(parsed, file) {
       const props = keyframeProps(parsed.keyframes, a.name);
       if (!props) continue;
       for (const p of props) {
-        if (!ALLOWED_PROPS.has(p)) add('FAIL', 'M-PROP', file + ':' + a.line, 'animation "' + a.name + '" animates ' + p + ' — transform/opacity only (+ clip-path, accordion height)');
+        if (!ALLOWED_PROPS.has(p)) add('FAIL', 'M-PROP', file + ':' + a.line, 'animation "' + a.name + '" animates ' + p + ' — transform/opacity/colour only (+ clip-path, accordion height)');
       }
     }
     // M-CURVE / M-EASEIN.
@@ -348,7 +356,10 @@ function checkMotion(parsed, file) {
       // element names, ids): 'press' must not catch .press-release or
       // .compress, and 'value' must not catch .value-flash.
       const tokens = selLower.split(/[^a-z0-9_-]+/).filter(Boolean);
-      const has = (...words) => words.some((w) => tokens.includes(w));
+      // v2.0.0: a hyphenated token also matches on its last segment
+      // ('card-loop' is a loop), but 'press' must still not catch
+      // '.press-release' — only the LAST segment counts.
+      const has = (...words) => words.some((w) => tokens.some((tok) => tok === w || tok.endsWith('-' + w)));
       if (has('flash', 'value')) return 'flash';
       if (has('loop')) return 'loop';
       if (has('menu', 'popover')) return 'menu';
@@ -394,6 +405,24 @@ function checkMotion(parsed, file) {
     for (const a of animations) checkDelay(a.delay, a.line);
     for (const d of map.get('transition-delay') || []) for (const v of splitTopLevel(d.value)) checkDelay(parseTime(v.trim()), d.line);
     for (const d of map.get('animation-delay') || []) for (const v of splitTopLevel(d.value)) checkDelay(parseTime(v.trim()), d.line);
+    // M-REVEAL (v2.0.0, research §8.3 rule 14): reveal animations are
+    // at most 300ms, opacity + translateY(<=24px) only. A reveal over
+    // 300ms leaves content faded in screenshots.
+    if (/reveal/i.test(selLower)) {
+      for (const a of animations) {
+        if (a.duration != null && a.duration > 300) add('FAIL', 'M-REVEAL', file + ':' + a.line, 'reveal "' + (a.name || '') + '" ' + a.duration + 'ms — reveals stay at or under 300ms');
+      }
+      for (const tt of transitions) {
+        if (tt.duration != null && tt.duration > 300) add('FAIL', 'M-REVEAL', file + ':' + tt.line, 'reveal transition ' + tt.duration + 'ms — reveals stay at or under 300ms');
+      }
+    }
+    // M-ORIGIN (v2.0.0, audit §7a gap — WARN only): popovers, menus,
+    // dropdowns and tooltips that animate transform must scale from
+    // their trigger (transform-origin), not centre.
+    if (/popover|menu|dropdown|tooltip|select/.test(selLower)) {
+      const animatesTransform = transitions.some(x => x.property === 'transform') || animations.length > 0;
+      if (animatesTransform && !map.has('transform-origin')) add('WARN', 'M-ORIGIN', loc, 'popover/menu animates transform with no transform-origin — scale from the trigger');
+    }
     // M-HOVERGATE.
     if (isHoverRule && !inHoverGate) {
       const carriesMotion = map.has('transition') || map.has('animation') || map.has('transition-property') || map.has('animation-name');
@@ -405,6 +434,15 @@ function checkMotion(parsed, file) {
   const scaleVal = /scale\(\s*([\d.]+)/;
   for (const [name, frames] of parsed.keyframes) {
     for (const f of frames) {
+      // M-REVEAL (v2.0.0): a reveal keyframe that starts below the
+      // element by more than 24px is a reveal that travels too far.
+      if (/reveal/i.test(name)) {
+        for (const d of f.decls) {
+          if (d.prop !== 'transform') continue;
+          const ty = d.value.match(/translateY\(\s*(-?[\d.]+)px\s*\)/);
+          if (ty && Math.abs(parseFloat(ty[1])) > 24) add('FAIL', 'M-REVEAL', file + ':' + d.line, 'reveal "' + name + '" starts translateY(' + ty[1] + 'px) — at most 24px');
+        }
+      }
       const isStart = /^(from|0%)\b/i.test(f.selector.trim());
       for (const d of f.decls) {
         if (d.prop !== 'transform') continue;

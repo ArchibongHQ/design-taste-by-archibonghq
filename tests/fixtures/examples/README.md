@@ -14,4 +14,5 @@ Expected outcome (`expected.json`): gate exit 1, `GATE: OPEN`, because contrast
 is CANNOT-CHECK on both files — the examples state values, they are not rendered
 pages, so no text/background pairs exist. Contrast must NEVER come out PASS here.
 Other checkers report CANNOT-CHECK too (no HTML, no DOM dump, no screenshots in
-this directory); tokens/slop/motion/consistency pass on the values as stated.
+this directory); tokens/slop/motion/consistency/scroll pass on the values as stated
+(scroll passes: the token files declare no pinned scene, scrub, or parallax).

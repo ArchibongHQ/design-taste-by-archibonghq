@@ -1,0 +1,14 @@
+{
+  "exit": 1,
+  "argv": [
+    "."
+  ],
+  "contains": [
+    "RESULT: FAIL",
+    "IF-ANALYSIS"
+  ],
+  "not_contains": [
+    "IF-EMPTY"
+  ],
+  "json": true
+}

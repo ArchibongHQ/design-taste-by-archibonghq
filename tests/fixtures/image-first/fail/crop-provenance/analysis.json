@@ -1,0 +1,52 @@
+{
+  "sections": {
+    "hero": {
+      "text": "Headline and supporting copy for the hero section, plus its call to action.",
+      "type": "Display sans for the headline, body sans for supporting copy, one weight step between them.",
+      "spacing": "Generous section padding, headline to supporting copy one step, copy to button two steps.",
+      "colour": "Warm neutral background, ink text, one amber accent reserved for the action.",
+      "images": [
+        {
+          "file": "hero.png",
+          "provenance": "crop"
+        }
+      ]
+    },
+    "features": {
+      "text": "Headline and supporting copy for the features section, plus its call to action.",
+      "type": "Display sans for the headline, body sans for supporting copy, one weight step between them.",
+      "spacing": "Generous section padding, headline to supporting copy one step, copy to button two steps.",
+      "colour": "Warm neutral background, ink text, one amber accent reserved for the action.",
+      "images": [
+        {
+          "file": "features.png",
+          "provenance": "generated"
+        }
+      ]
+    },
+    "proof": {
+      "text": "Headline and supporting copy for the proof section, plus its call to action.",
+      "type": "Display sans for the headline, body sans for supporting copy, one weight step between them.",
+      "spacing": "Generous section padding, headline to supporting copy one step, copy to button two steps.",
+      "colour": "Warm neutral background, ink text, one amber accent reserved for the action.",
+      "images": [
+        {
+          "file": "proof.png",
+          "provenance": "generated"
+        }
+      ]
+    },
+    "cta": {
+      "text": "Headline and supporting copy for the cta section, plus its call to action.",
+      "type": "Display sans for the headline, body sans for supporting copy, one weight step between them.",
+      "spacing": "Generous section padding, headline to supporting copy one step, copy to button two steps.",
+      "colour": "Warm neutral background, ink text, one amber accent reserved for the action.",
+      "images": [
+        {
+          "file": "cta.png",
+          "provenance": "generated"
+        }
+      ]
+    }
+  }
+}

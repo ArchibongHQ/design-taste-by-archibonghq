@@ -1,0 +1,11 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK scroll",
+    "RESULT: PASS",
+    "SC-SCENE",
+    "SC-SCRUB",
+    "SC-TRAVEL"
+  ],
+  "json": true
+}

@@ -1,4 +1,4 @@
-// gate.mjs — Orchestrator: runs checkers 2–10 over a target directory,
+// gate.mjs — Orchestrator: runs the 16 checkers over a target directory,
 // applies waivers, prints one verdict. Node stdlib only. Read-only:
 // never writes to the target directory or the files it checks.
 // Checkers are spawned with --json and their JSON findings parsed (never
@@ -11,11 +11,13 @@ import { join, resolve, basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const CHECKERS = ['contrast', 'tokens', 'copy-lint', 'slop', 'motion', 'perf', 'mobile', 'visual', 'consistency', 'rows', 'inner-overflow', 'persuade'];
-// Ordering requirement (enforcement pack, landed 4 Dec 2026): run the
-// coordinator post-step BEFORE the gate, and score tokens on the
-// post-step extracted.css — never invoke tokens on index.html (it parses
-// its input as CSS; fed HTML it produces parser noise).
+const CHECKERS = ['contrast', 'tokens', 'copy-lint', 'slop', 'motion', 'scroll', 'perf', 'mobile', 'visual', 'consistency', 'rows', 'inner-overflow', 'persuade', 'a11y', 'meta', 'image-first']; // v2.1.0: 16 checkers, mapped to the seven gates in SKILL.md §8
+// v2.0.0 (audit §12.8 — the old "coordinator post-step" was undefined):
+// the extracted.css step is defined in SKILL.md §Scripts: before the
+// gate, collect the page's CSS into extracted.css (stylesheets in load
+// order, inline <style> blocks after). Tokens scores extracted.css when
+// it exists, otherwise all *.css in the target — never index.html (it
+// parses its input as CSS; fed HTML it produces parser noise).
 // Per-checker extra arguments, from the gate's own --facts / --allowlist
 // flags (brief-specific data, never hardcoded): persuade gets --facts,
 // copy-lint gets --allowlist. Absent flags mean the checker runs without
@@ -103,13 +105,21 @@ function collectInputs(target) {
   return { css, html, txt, dom, shotDirs, problems };
 }
 
-function inputsFor(checker, got) {
+function inputsFor(checker, got, target) {
   switch (checker) {
     case 'contrast': return [...got.css, ...got.html];
-    case 'tokens': return got.css;
+    case 'tokens': {
+      // extracted.css wins when present (see header note); otherwise
+      // every stylesheet in the target.
+      const ex = got.css.filter((f) => basename(f).toLowerCase() === 'extracted.css');
+      return ex.length ? ex : got.css;
+    }
     case 'copy-lint': return [...got.html, ...got.txt];
     case 'slop': return [...got.css, ...got.html];
     case 'motion': return got.css;
+    case 'scroll': return [...got.css, ...got.html];
+    case 'a11y': return got.html;
+    case 'meta': return got.html;
     case 'perf': return got.html;
     case 'mobile': return got.dom;
     case 'visual': return got.shotDirs;
@@ -117,6 +127,7 @@ function inputsFor(checker, got) {
     case 'rows': return got.html;
     case 'inner-overflow': return got.html;
     case 'persuade': return got.html;
+    case 'image-first': return target ? [target] : []; // the job directory is the target itself: job.json + analysis.json + section images live at its root
     default: return [];
   }
 }
@@ -124,6 +135,7 @@ function inputsFor(checker, got) {
 function extraArgs(checker, opts) {
   if (checker === 'persuade' && opts.facts) return ['--facts', opts.facts];
   if (checker === 'copy-lint' && opts.allowlist) return ['--allowlist', opts.allowlist];
+  if (checker === 'tokens' && opts.dense) return ['--dense'];
   return [];
 }
 
@@ -232,7 +244,7 @@ function loadWaivers(path) {
 
 // ---------- argument parsing ----------
 // node scripts/gate.mjs <target-dir> [--waivers <file>] [--json]
-//   [--facts <facts.json>] [--allowlist <allowlist.json>]
+//   [--facts <facts.json>] [--allowlist <allowlist.json>] [--dense]
 // Positional extras are tolerated: the first existing directory is the
 // target, a positional .json file is the waivers file, anything else is
 // skipped silently (non-matching input files are never an error).
@@ -242,6 +254,7 @@ function parseArgs(argv) {
   let json = false;
   let facts = null;
   let allowlist = null;
+  let dense = false;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--json') json = true;
@@ -251,23 +264,24 @@ function parseArgs(argv) {
     else if (a.startsWith('--facts=')) facts = a.slice('--facts='.length);
     else if (a === '--allowlist') allowlist = argv[++i] || null;
     else if (a.startsWith('--allowlist=')) allowlist = a.slice('--allowlist='.length);
+    else if (a === '--dense') dense = true;
     else if (a.startsWith('--')) continue; // unknown flag: ignore
     else if (!target && existsSync(a) && statSync(a).isDirectory()) target = a;
     else if (!waivers && a.toLowerCase().endsWith('.json') && existsSync(a)) waivers = a;
     // any other positional is skipped silently
   }
-  return { target, waivers, json, facts, allowlist };
+  return { target, waivers, json, facts, allowlist, dense };
 }
 
 // ---------- main ----------
 function main() {
-  const { target, waivers, json, facts, allowlist } = parseArgs(process.argv.slice(2));
+  const { target, waivers, json, facts, allowlist, dense } = parseArgs(process.argv.slice(2));
   if (!target) {
-    process.stderr.write('usage: node scripts/gate.mjs <target-dir> [--waivers <file>] [--json] [--facts <facts.json>] [--allowlist <allowlist.json>]\n');
+    process.stderr.write('usage: node scripts/gate.mjs <target-dir> [--waivers <file>] [--json] [--facts <facts.json>] [--allowlist <allowlist.json>] [--dense]\n');
     process.exit(2);
   }
   const got = collectInputs(resolve(target));
-  const results = CHECKERS.map((name) => runChecker(name, inputsFor(name, got), { facts, allowlist }));
+  const results = CHECKERS.map((name) => runChecker(name, inputsFor(name, got, resolve(target)), { facts, allowlist, dense }));
 
   const loaded = loadWaivers(waivers);
   // Apply valid waivers to uncovered FAIL / CANNOT-CHECK findings.
@@ -275,11 +289,19 @@ function main() {
   // the persuade checker reports it as CANNOT-CHECK so scoring excludes
   // it from applicable checkers, but it must never block the verdict
   // on Operate-mode pages (enforcement pack, landed 4 Dec 2026).
+  // IF-EMPTY is the same shape for the image-first checker: a target
+  // with no reference images and no supplied-image note is simply not
+  // an image-first job, so it must never block the verdict either.
+  // IF-SUPPLIED is the same shape again: a job whose images were
+  // supplied by the user and are not stored here cannot have
+  // per-section coverage checked, so it must never block the verdict
+  // either — the analysis record is still judged, and a missing or
+  // incomplete record still blocks via IF-ANALYSIS.
   const open = []; // {checker, finding}
   for (const r of results) {
     for (const f of r.findings) {
       f.waived = false;
-      if ((f.level === 'FAIL' || f.level === 'CANNOT-CHECK') && f.rule !== 'P-NOT-PERSUADE') open.push({ checker: r.checker, finding: f });
+      if ((f.level === 'FAIL' || f.level === 'CANNOT-CHECK') && f.rule !== 'P-NOT-PERSUADE' && f.rule !== 'IF-EMPTY' && f.rule !== 'IF-SUPPLIED') open.push({ checker: r.checker, finding: f });
     }
   }
   // Walk problems mean part of the target was not checked: the gate cannot

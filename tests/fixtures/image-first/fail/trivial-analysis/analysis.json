@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "hero": {
+      "text": "a",
+      "type": "ab",
+      "spacing": "abc",
+      "colour": "a",
+      "images": [
+        {
+          "file": "hero.png",
+          "provenance": "generated"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "sections": [
+    "hero",
+    "trust-bar",
+    "feature-grid",
+    "product-preview",
+    "problem",
+    "benefits",
+    "workflow",
+    "metrics",
+    "testimonials",
+    "pricing",
+    "faq",
+    "cta",
+    "footer"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK a11y",
+    "RESULT: FAIL",
+    "A-IMG-ALT",
+    "A-BUTTON-NAME",
+    "A-HEADING-ORDER",
+    "A-INPUT-LABEL"
+  ]
+}

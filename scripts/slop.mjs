@@ -447,7 +447,7 @@ function checkCss(parsed, file) {
 }
 
 // ---- HTML checks ----
-const HYPE_WORDS = ['supercharge', 'seamless', 'unlock', 'magic', 'revolutionize', 'game-changing'];
+const HYPE_WORDS = ['supercharge', 'seamless', 'unlock', 'magic', 'revolutionize', 'game-changing', 'elevate', 'reimagined', 'AI-powered']; // v2.0.0: Gemini additions (audit §8)
 const CLAIM_PATTERNS = [
   { re: /\bbest\b/i, label: 'best' }, { re: /\bfastest\b/i, label: 'fastest' },
   { re: /\beasiest\b/i, label: 'easiest' }, { re: /most powerful/i, label: 'most powerful' },
@@ -486,8 +486,14 @@ function checkHtml(html, file) {
       if (/new/i.test(text) && EMOJI_RE.test(text)) add('FAIL', 'S-BADGE', loc, '"New ✨"-style badge "' + snippet(text) + '"');
     }
     if (/carousel|slider/i.test(cls)) add('FAIL', 'S-CAROUSEL', loc, 'carousel/slider markup <' + el.tag + ' class="' + cls + '">');
+    // v2.0.0 (audit §5/§8 — Impeccable craft floor + Gemini): no
+    // kicker/eyebrow line above a heading, no caption under an image.
+    if (el.tag === 'figcaption') add('FAIL', 'S-CAPTION', loc, 'caption under an image <figcaption> — credits go in one footer line');
+    if (/eyebrow|kicker/i.test(cls + ' ' + id)) add('FAIL', 'S-KICKER', loc, 'kicker/eyebrow line <' + el.tag + ' class="' + cls + '"> — sections start directly with the heading');
     if ((el.tag === 'video' || el.tag === 'audio') && ('autoplay' in el.attrs)) add('FAIL', 'S-AUTOPLAY', loc, 'autoplay <' + el.tag + '>');
-    if (el.tag === 'canvas' || (el.tag === 'script' && /three|babylon/i.test(el.attrs.src || ''))) {
+    // v2.0.0: a canvas carrying data-frames is a scrub image sequence
+    // (SKILL.md §7b), not a WebGL hero — it is exempt from S-WEBGL.
+    if ((el.tag === 'canvas' && !('data-frames' in el.attrs)) || (el.tag === 'script' && /three|babylon/i.test(el.attrs.src || ''))) {
       if (inHero(el)) add('FAIL', 'S-WEBGL', loc, 'WebGL/3D hero <' + el.tag + '> — no WebGL/3D heroes on non-tech pages');
       else add('WARN', 'S-WEBGL', loc, 'WebGL/3D outside the hero — confirm the mode allows it');
     }
