@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # duplicate-pack.sh — byte-compare vendored skill-pack copies (staged
 # enforcement pack, text-audit 2026-12-04, classification §0.5).
-# The GBrain skills pack (26 .md files) is vendored in DefterCode,
-# goat-engine and smooth-scroll-operator; the SSO plugin mirror is a
-# second copy of the operator skill. AGENTS.md says the mirror is
+# A vendored skills pack (26 .md files) can exist in several
+# repositories; a plugin mirror is a second copy of a skill. AGENTS.md says the mirror is
 # regenerated at build time, never hand-edited — this is the CI
 # byte-compare that proves it.
 # Usage: duplicate-pack.sh <dir1> <dir2> [<dir3>...]

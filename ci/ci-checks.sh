@@ -5,7 +5,7 @@
 #   name — not in prose, docs, code comments, fixtures, help text, or
 #   repo descriptions.
 #   (Functional identifiers — runtime globals, env/config names, a mode
-#   name that is a real feature — are flagged to Peter, never silently
+#   name that is a real feature — are flagged to the owner, never silently
 #   renamed; this script flags them, it does not rename.)
 # Rule 11: GitHub is for code only — never a deployment target. No
 #   .github/workflows/deploy.yml, no GitHub Pages config, no Pages mention.
