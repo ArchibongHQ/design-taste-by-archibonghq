@@ -96,7 +96,7 @@ and SKILL.md §2a.
 
 ## Slop allowance + --job-dir (v2.1.1) — decision record, 8 Dec 2026
 
-**Decision (approved by Peter, 8 Dec 2026 ~08:34 WAT — option (a)):
+**Decision (approved by the user, 8 Dec 2026 ~08:34 WAT — option (a)):
 on Persuade image-first jobs, eyebrows, uppercase tracked labels and
 decorative step numbering are ALLOWED when they come from the
 reference images — a defined, recorded allowance, not a silent
