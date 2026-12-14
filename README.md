@@ -1,6 +1,6 @@
 # Design Taste by ArchibongHQ
 
-Design-judgement skill that gives Claude, Codex or any coding agent taste rules, a research-first workflow and 16 automated checkers for every visual build.
+**Design Taste by ArchibongHQ is an agent skill package to help developers building websites with a coding agent make visual decisions with judgement instead of default styling with taste rules, a research-first workflow and automated checkers for every build.**
 
 **Status:** active · version 2.1.1 · MIT licence · a skill package (Markdown rules + Node checkers), not a hosted service.
 
