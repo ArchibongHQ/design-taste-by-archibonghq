@@ -1,4 +1,4 @@
-# Tokens — Design Taste by ArchibongHQ
+# Tokens: Design Taste by ArchibongHQ
 
 Starting values. When the project already has a good system, keep its values and only fix how they are used. Let the direction move these numbers; never let habit set them.
 
@@ -6,20 +6,20 @@ Starting values. When the project already has a good system, keep its values and
 
 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128
 
-- Inside a control: 4–12
-- Between related items (rows in a list): 2–8
-- Between groups (a label and its list, two cards): 12–24
-- Between sections: 32–64; landing sections 80–128
-- Row heights: 32 compact, 36 default, 40–44 touch
-- Hero: 96–128 from navigation to headline on desktop, 48–64 on mobile
+- Inside a control: 4-12
+- Between related items (rows in a list): 2-8
+- Between groups (a label and its list, two cards): 12-24
+- Between sections: 32-64; landing sections 80-128
+- Row heights: 32 compact, 36 default, 40-44 touch
+- Hero: 96-128 from navigation to headline on desktop, 48-64 on mobile
 
 ## App layout
 
-- Sidebar 240–280 wide; content fluid with page padding 24–32, capped around 1440–1600
-- Top bar / page header 56–64 tall
-- Navigation rows 32–36, gap 2–4; section labels 24 above, 8 below
-- Stat cards in a row share one height; 3–4 compact cards per row on desktop, numbers only
-- Main chart spans at least two thirds of content width, 280–360 tall; a second data block beside it is a list or table, narrower — never a second chart of the same size
+- Sidebar 240-280 wide; content fluid with page padding 24-32, capped around 1440-1600
+- Top bar / page header 56-64 tall
+- Navigation rows 32-36, gap 2-4; section labels 24 above, 8 below
+- Stat cards in a row share one height; 3-4 compact cards per row on desktop, numbers only
+- Main chart spans at least two thirds of content width, 280-360 tall; a second data block beside it is a list or table, narrower, never a second chart of the same size
 
 ## Neutral ramps
 
@@ -38,7 +38,7 @@ Pick one ramp, tinted toward the World. Dark surfaces never read as a colour on 
 | Secondary text | #A1A1A6 | #AAA398 | #A3A9B8 |
 | Muted text and icons | #85858B | #8A847A | #7A8296 |
 
-The house ramp is a variant of the ink column, tuned for the products this skill usually serves: page `#0B1120`, surfaces `#111827` / `#1A2233` / `#232F45`, muted `#9AA4B2`. The table's ink column (`#1A1E28` raised, `#7A8296` muted) is the generic ink ramp; the house ramp above is the one the house uses. Where the two disagree, the house ramp wins on house work. (v2.0.0 reconciliation of audit §12.6 — v1 stated both with no note on which wins.)
+The house ramp is a variant of the ink column, tuned for the products this skill usually serves: page `#0B1120`, surfaces `#111827` / `#1A2233` / `#232F45`, muted `#9AA4B2`. The table's ink column (`#1A1E28` raised, `#7A8296` muted) is the generic ink ramp; the house ramp above is the one the house uses. Where the two disagree, the house ramp wins on house work. (v2.0.0 reconciliation of audit §12.6, v1 stated both with no note on which wins.)
 
 ### Light
 
@@ -65,35 +65,35 @@ Semantic colours, toned to sit inside any ramp: positive #4CC38A dark / #16A34A 
 
 ## Buttons
 
-- Hero buttons 44–48 tall; navigation buttons 32–36; side padding 16–20
+- Hero buttons 44-48 tall; navigation buttons 32-36; side padding 16-20
 - Primary on dark: off-white + dark text, or the accent. Primary on light: primary text fill + white text, or the accent
 - Secondary: raised surface + hairline, primary text
 - A soft top highlight (`inset 0 1px 0 rgba(255,255,255,0.12)`) on dark buttons gives depth without glow
 
 ## Type
 
-Pick by the character in the direction. One interface family + at most one partner (mono for figures/meta, or a display face for large headlines only). Type-family starting points (from Unslop's table, restored in v2.0.0 — audit §4; pick by character, never by habit):
+Pick by the character in the direction. One interface family + at most one partner (mono for figures/meta, or a display face for large headlines only). Type-family starting points (from Unslop's table, restored in v2.0.0, audit §4; pick by character, never by habit):
 
 | Character | Interface | Partner |
 |---|---|---|
 | Neutral / technical | Geist, Inter, IBM Plex Sans | IBM Plex Mono, JetBrains Mono |
 | Warm / editorial | Instrument Sans, DM Sans, Figtree | Newsreader, Instrument Serif, Fraunces |
-| Expressive / display-led | Space Grotesk, Bricolage Grotesque | — (display face for large headlines only) |
+| Expressive / display-led | Space Grotesk, Bricolage Grotesque |, (display face for large headlines only) |
 
 Inter is a starting point, not a default: it is the most-used face in AI-generated pages and reads as a non-decision. Reach for Geist, Archivo, Outfit, Satoshi, or Cabinet Grotesk first, or the brand's own face. A serif is not a synonym for premium. `font-variant-numeric: tabular-nums` on the body font is the default for figures; a separate mono family is the partner within the 2, not a third family.
 
 | Use | Size | Line height | Weight |
 |---|---|---|---|
 | Small labels, meta, counts | 12 | 16 | 400, mono welcome |
-| Secondary text, captions | 13–14 | 20 | 400 |
-| Body, nav items | 14–15 | 20–22 | 400–500 |
+| Secondary text, captions | 13-14 | 20 | 400 |
+| Body, nav items | 14-15 | 20-22 | 400-500 |
 
-At most 3 body sizes; a 4th only for a dense dashboard the brief requests, declared with `--dense` when running the gate (v2.0.0, audit §12.5 — v1 prose allowed it and the checker failed it). Body measure 45–75ch (62ch default); display max 6rem. More space above a heading than below it.
-| Logo wordmark | 16–18 | 1 | 500–600 |
-| Hero subhead | 18–20 | 28–30 | 400, secondary colour, at most 36rem wide |
-| Card figures | 28–32 | 1 | 500, tabular |
-| Page title | 28–36 | 1.15 | 400–500 |
-| Hero headline | 56–72 desktop, 36–44 mobile | 1.02–1.08 | 400–500 |
+At most 3 body sizes; a 4th only for a dense dashboard the brief requests, declared with `--dense` when running the gate (v2.0.0, audit §12.5, v1 prose allowed it and the checker failed it). Body measure 45-75ch (62ch default); display max 6rem. More space above a heading than below it.
+| Logo wordmark | 16-18 | 1 | 500-600 |
+| Hero subhead | 18-20 | 28-30 | 400, secondary colour, at most 36rem wide |
+| Card figures | 28-32 | 1 | 500, tabular |
+| Page title | 28-36 | 1.15 | 400-500 |
+| Hero headline | 56-72 desktop, 36-44 mobile | 1.02-1.08 | 400-500 |
 
 Letter spacing 0 for anything under 16px; display text from 40px may go to −0.02em, from 56px to −0.03em. A display serif belongs to large headlines only, never labels or buttons.
 
@@ -101,16 +101,16 @@ Letter spacing 0 for anything under 16px; display text from 40px may go to −0.
 
 | Element | Radius |
 |---|---|
-| Keycap, tag, small button | 4–6 |
-| Row, input, button | 8–10 |
-| Card | 12–16 |
-| Panel or window | 14–20 |
+| Keycap, tag, small button | 4-6 |
+| Row, input, button | 8-10 |
+| Card | 12-16 |
+| Panel or window | 14-20 |
 
 Nested radius: inner = outer − padding, never below 4. A 16px card with 8px padding holds items with an 8px radius.
 
 ## Icons
 
-One set, 16 or 18px, 1.5 stroke, colour of the muted or secondary text role, 8–10px gap to the label.
+One set, 16 or 18px, 1.5 stroke, colour of the muted or secondary text role, 8-10px gap to the label.
 
 ## Depth
 

@@ -1,10 +1,10 @@
-# Image-first — the full method (v2.1.0)
+# Image-first: the full method (v2.1.0)
 
 The image-first route (SKILL.md §2a) is for Persuade and Experience jobs
 where the request is mainly about visual quality. The images are the
 art direction: generate them first, analyse them exactly, record what
 was extracted, then build to them. User-supplied reference images are
-accepted in all four modes — a screenshot handed over to rebuild an
+accepted in all four modes, a screenshot handed over to rebuild an
 existing page is an input, not a mode change.
 
 ## The five stages
@@ -20,7 +20,7 @@ one. Section packs are planning aids, not quotas:
 - **12 sections:** hero → trust bar → feature grid → product preview →
   problem/solution → benefits → workflow → metrics/proof →
   testimonials → pricing → FAQ → CTA, with the footer as part of the
-  CTA entry, not a separate section — the pack is 12 sections including
+  CTA entry, not a separate section, the pack is 12 sections including
   footer-in-CTA, never 13.
 
 In an image-first job each pack entry becomes one section image. The
@@ -29,7 +29,7 @@ before any image is generated, so the checker can count against them.
 
 ### 2. Generate one reference image per section, before any code
 
-Each image is a full, readable comp of that one section — large enough
+Each image is a full, readable comp of that one section, large enough
 that its text, buttons, spacing and type are legible in the image
 itself. One image per section, never one compressed board for the whole
 site. Cap: one image per section, max 12 sections. If a section's text
@@ -45,7 +45,7 @@ otherwise take the research-first route (SKILL.md §2).
 
 Treat the image as the design specification. Analyse each image for:
 
-- **Text:** every readable word — headline, subheadline, CTA labels,
+- **Text:** every readable word, headline, subheadline, CTA labels,
   section headings, pricing, feature names, names/roles, nav and footer
   labels. Text too small to read means a closer image, not a guess.
 - **Typography:** size and weight relationships, line count and
@@ -72,7 +72,7 @@ judged against.
 
 The text, type scale, spacing rhythm, colours, components and layout
 logic pulled from the images are written down as the job's analysis
-record — `analysis.json`, one entry per section with `text`, `type`,
+record, `analysis.json`, one entry per section with `text`, `type`,
 `spacing` and `colour` (the spelling `color` is accepted), plus an
 `images` list per section giving each image file and its provenance.
 The images plus this record are the source of truth for the build.
@@ -111,23 +111,23 @@ not "improve" the references into a generic layout.
   similar modules; no random sizes, no uncontrolled collage unless the
   brief asks for it.
 
-## Provenance — every image states where it came from
+## Provenance: every image states where it came from
 
 Each image in the analysis record carries a provenance of exactly one
 of three values:
 
-- `generated` — generated fresh for this job, in the job's visual language.
-- `supplied` — supplied by the user (a screenshot, a photo, a comp).
-- `detail` — a detail image made because a section's text or components
+- `generated`: generated fresh for this job, in the job's visual language.
+- `supplied`: supplied by the user (a screenshot, a photo, a comp).
+- `detail`: a detail image made because a section's text or components
   were too small to read in its section image.
 
 A crop is never a valid provenance. A cropped image is not a fresh
-image, not a supplied image and not a detail image — it is a damaged
+image, not a supplied image and not a detail image, it is a damaged
 one, and the checker fails it. If a provenance note is missing, the
 checker fails that too: an image with no stated origin cannot be
 trusted as a reference.
 
-## Variation — commit to one combination
+## Variation: commit to one combination
 
 Before generating, pick one coherent option per axis and hold it across
 every image:
@@ -150,12 +150,12 @@ every image:
 
 The picks are direction cues the images must imply, not code. They live
 inside the five-line direction (SKILL.md §3), reconciled with the
-existing components and the motion budget — Persuade-only moves stay
+existing components and the motion budget, Persuade-only moves stay
 Persuade-only (no parallax on text, no scroll-jacking, ever).
 
 ## Hero rules
 
-One strong opening scene, one focal point, one action. Headline 1–3
+One strong opening scene, one focal point, one action. Headline 1-3
 lines (1 ideal); shorten the words rather than wrapping to 4+ lines.
 Supporting copy concise. No pills, fake stats, badges, tiny logos,
 micro-labels or pseudo-system text on the first screen. The first
@@ -188,7 +188,7 @@ Never fill ambiguity with generic defaults first.
 
 The extracted design system must still pass the token gate (one accent,
 4px grid, type budgets). If the references violate the token system,
-the analysis record says so and the implementation follows the tokens —
+the analysis record says so and the implementation follows the tokens
 the gate wins, recorded as a waiver only with a written reason.
 
 ## Clarity check (before finalising)
@@ -199,20 +199,20 @@ answer is no, refine before output:
 1. Were the images generated first, before any code?
 2. Was every image analysed against the fixed list?
 3. Is the text readable in every image (else detail images made)?
-4. Are there enough images — was the count never cut for convenience?
+4. Are there enough images, was the count never cut for convenience?
 5. Were unclear sections regenerated, never cropped?
 6. Is the hierarchy obvious in every section image?
-7. Is the hero clean — one scene, one focal point, one action?
+7. Is the hero clean, one scene, one focal point, one action?
 8. Is the type extracted properly (relationships, rhythm, scale)?
 9. Is the spacing extracted properly (gaps, cadence, section rhythm)?
 10. Are the buttons extracted properly (size, shape, hierarchy)?
 11. Are the colours extracted properly (palette preserved, not swapped)?
-12. Is the page visually distinctive — would swapping the product name
+12. Is the page visually distinctive, would swapping the product name
     for another product's still fit? (If yes, push the direction harder.)
 13. Is the page free of obvious AI tells (fake pills, fake stats,
     invented claims, generic rows)?
 14. Could someone code faithfully from the images plus the record?
-15. Do multiple images belong together — one coherent visual world?
+15. Do multiple images belong together, one coherent visual world?
 16. Were nested boxes removed, not reintroduced?
 17. Is the first screen clean on a small laptop?
 18. Are pills, labels and fake microcopy reduced?
@@ -223,10 +223,10 @@ answer is no, refine before output:
 ## Slop allowance (v2.1.1)
 
 Eyebrows, uppercase tracked labels and decorative step numbering are
-what the slop gate bans — and they are also standard Persuade craft
+what the slop gate bans, and they are also standard Persuade craft
 when they carry real information. The image-first method generates
 them, so an image-first Persuade/Experience job may keep them under a
-defined, recorded allowance — never by silently weakening the gate.
+defined, recorded allowance, never by silently weakening the gate.
 
 The allowance is a top-level `slopAllowance` object in `analysis.json`:
 
@@ -245,7 +245,7 @@ Rules:
   `S-UPPERCASE`), `numbering` (allows `S-NUMBERING`). No other device
   can be allowed; any other name makes the record malformed and the
   gate fails loudly (`S-JOBDIR` CANNOT-CHECK).
-- `source` must be exactly `"reference images"` — generated and
+- `source` must be exactly `"reference images"`: generated and
   user-supplied reference images are both reference images.
 - `note` is a non-empty string saying what information the devices
   carry. A device that carries no information is not craft and does
@@ -257,7 +257,7 @@ Rules:
   page with no image-first records, and a job with no `slopAllowance`,
   still fail these rules exactly as before.
 - The checker reports each allowed finding as `ALLOWED` with the
-  reason in the detail — it never deletes findings, so a pass shows
+  reason in the detail, it never deletes findings, so a pass shows
   why it passed. The honest downside stands: this softens the slop
   gate on the pages most prone to template looks; the mitigation is
   the visual check plus this record.
@@ -275,7 +275,7 @@ image-first coverage because of a subdirectory/sibling layout.
 
 ## Checker contract
 
-`scripts/image-first.mjs` judges presence, count, cap and records —
+`scripts/image-first.mjs` judges presence, count, cap and records
 never visual fidelity. Fidelity stays judge-only (the visual check).
 Rules: `IF-COUNT` (one image per planned section, each file covering at
 most one section), `IF-CAP` (≤12 sections; detail images do not count),
@@ -285,12 +285,12 @@ sections outside `job.json` fail), `IF-CROP` (provenance per image, keyed
 on the exact filename; any crop value or conflicting notes fail),
 `IF-IMAGE` (a candidate file must be a non-empty PNG, JPEG or WebP by
 magic bytes, or it counts as no image), `IF-SUPPLIED` (supplied images
-not stored here cannot have per-section coverage checked — the gate
+not stored here cannot have per-section coverage checked, the gate
 excludes it from the open list, and the analysis record is still judged),
 `IF-EMPTY` (neither record exists is CANNOT-CHECK, never PASS). Detail
 images are classified by the record's provenance `detail` where a note
 exists for the file, with the `detail-` filename prefix only as the
-fallback — so a section literally named `detail-*` can still be covered
+fallback, so a section literally named `detail-*` can still be covered
 and `detail.png` counts as an ordinary section image when its note says
 so. It runs as
 part of the gate over the job directory; a target that is not an
