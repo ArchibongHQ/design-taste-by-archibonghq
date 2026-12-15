@@ -11,7 +11,7 @@ Open an issue naming:
 - the checker and rule that fired, or the rule you expected to fire,
 - what you expected instead, and why.
 
-Checker false positives and false negatives are both valuable. A false fail is fixed with a better checker or a written waiver rule — never by quietly weakening the gate.
+Checker false positives and false negatives are both valuable. A false fail is fixed with a better checker or a written waiver rule, never by quietly weakening the gate.
 
 ## Proposing a change
 

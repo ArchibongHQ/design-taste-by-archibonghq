@@ -14,7 +14,7 @@ cd design-taste-by-archibonghq
 node scripts/check.mjs tests/fixtures/check/pass/clean-target/target
 ```
 
-The last command runs the full gate over a known-clean fixture page. Exit code 0 means pass; the gate prints its verdict (`GATE: PASS`, `GATE: DONE` when every fail is waived in writing, or `GATE: OPEN`). To use the skill itself, point your coding agent at [`SKILL.md`](SKILL.md), or copy this folder into the skills directory your agent loads from — the exact path varies by agent.
+The last command runs the full gate over a known-clean fixture page. Exit code 0 means pass; the gate prints its verdict (`GATE: PASS`, `GATE: DONE` when every fail is waived in writing, or `GATE: OPEN`). To use the skill itself, point your coding agent at [`SKILL.md`](SKILL.md), or copy this folder into the skills directory your agent loads from, the exact path varies by agent.
 
 No account, API key or paid service is needed to run the checkers. The checkers only report: they never edit the page they check.
 
@@ -28,7 +28,7 @@ Coding agents can build a page that works and still looks generic. This skill is
 
 - **Names the mode first.** Every job is Persuade (visitor decides and acts), Operate (visitor completes a task), Read (visitor understands) or Experience (visitor is inside the work). The mode decides what motion, density and layout moves are allowed.
 - **Research before design.** The agent studies highly-rated related designs first and records what transfers, instead of designing from memory.
-- **A five-line direction.** Product, Character, World, Moments, Signature — written before any code, so the design has a point of view.
+- **A five-line direction.** Product, Character, World, Moments, Signature, written before any code, so the design has a point of view.
 - **One token system.** One neutral ramp, one accent, a 4px spacing grid, at most two font families and three body sizes.
 - **A motion budget.** Scroll-driven motion belongs on Persuade and Experience pages only; Operate and Read surfaces get almost none. Durations and curves come from fixed tables.
 - **Seven gates, 16 checkers.** Contrast, performance, mobile geometry, motion, copy, visual/template patterns and human judgement, checked by scripts where a script can judge and by looking where it cannot.
@@ -36,7 +36,7 @@ Coding agents can build a page that works and still looks generic. This skill is
 
 It covers reports, landing pages, dashboards, decks and social assets.
 
-**What it does not do:** it is not a component library, a CSS framework or a design tool. It ships no UI components to import. It does not fix a failing page — the checkers report, the agent (or you) fixes. It does not judge visual fidelity automatically; that stays a human or model judgement, and the README and skill say so wherever it matters.
+**What it does not do:** it is not a component library, a CSS framework or a design tool. It ships no UI components to import. It does not fix a failing page, the checkers report, the agent (or you) fixes. It does not judge visual fidelity automatically; that stays a human or model judgement, and the README and skill say so wherever it matters.
 
 **Who it is for:** anyone who builds visual work with a coding agent and wants the output to look designed rather than templated. If you already have a mature design system and a design team enforcing it, you need this less; the token and gate ideas may still be useful.
 
@@ -47,9 +47,9 @@ It covers reports, landing pages, dashboards, decks and social assets.
 **Decisions.**
 
 - *One skill for all four modes, instead of excluding Persuade.* An earlier routing kept the design skill away from Persuade pages; those were exactly the pages that looked plain. Version 2.0.0 removed the exclusion and made the mode decide the motion rules instead of deciding whether the skill applies.
-- *Checkers, not just rules.* Where a rule can be measured — contrast ratios, overflow at 320px, motion durations, copy patterns — a script measures it. A fail is reported, never hidden, and a checker with no matching input reports CANNOT-CHECK rather than PASS.
+- *Checkers, not just rules.* Where a rule can be measured, contrast ratios, overflow at 320px, motion durations, copy patterns, a script measures it. A fail is reported, never hidden, and a checker with no matching input reports CANNOT-CHECK rather than PASS.
 - *Waivers in writing.* A fail judged false is waived with its reason recorded. The gate never gets weakened to go green, and allowed findings are reported as `ALLOWED`, never deleted.
-- *Built from scratch from named references.* The rules were reconciled from named design references (recorded in [`references/provenance.md`](references/provenance.md)); no third-party code or text is included in this repo. The `LICENSE` file retains the MIT copyright notices the licence requires — a licence requirement, not credits.
+- *Built from scratch from named references.* The rules were reconciled from named design references (recorded in [`references/provenance.md`](references/provenance.md)); no third-party code or text is included in this repo. The `LICENSE` file retains the MIT copyright notices the licence requires, a licence requirement, not credits.
 
 **Outcome.** Version 2.1.1 ships the full skill (`SKILL.md`), eight reference files, worked examples, and 16 checkers behind one gate command, with pass/fail fixtures under `tests/`. It is a working, maintained skill package; no user or download numbers are claimed, because none are measured here.
 
@@ -91,12 +91,12 @@ For Persuade and Experience jobs where visual quality is the point, the research
 
 **Principles, and where each is enforced.**
 
-- *A fail is reported, never hidden* — gate verdicts and exit codes in `scripts/gate.mjs`; CANNOT-CHECK is never reported as PASS.
-- *Checkers report; they never fix* — no checker edits the target in place.
-- *No invented figures* — copy rules in the skill, enforced in part by `scripts/copy-lint.mjs` and `scripts/persuade.mjs`.
-- *Motion belongs where the page persuades* — mode rules in `SKILL.md`, enforced by `scripts/motion.mjs` and `scripts/scroll.mjs`.
-- *Accessibility is a gate, not a wish* — `scripts/a11y.mjs` runs on every page.
-- *Corrections are filed with their why* — the report-and-learn step in `SKILL.md`.
+- *A fail is reported, never hidden*, gate verdicts and exit codes in `scripts/gate.mjs`; CANNOT-CHECK is never reported as PASS.
+- *Checkers report; they never fix*, no checker edits the target in place.
+- *No invented figures*: copy rules in the skill, enforced in part by `scripts/copy-lint.mjs` and `scripts/persuade.mjs`.
+- *Motion belongs where the page persuades*, mode rules in `SKILL.md`, enforced by `scripts/motion.mjs` and `scripts/scroll.mjs`.
+- *Accessibility is a gate, not a wish*, `scripts/a11y.mjs` runs on every page.
+- *Corrections are filed with their why*, the report-and-learn step in `SKILL.md`.
 
 ## Quick Start
 
@@ -124,12 +124,12 @@ Research first, write the five-line direction, then build and run the gate.
 
 A typical run:
 
-1. **Brief in one line** — what is sold or shown, for whom, the one main action. The brief names the mode and the skill; a brief without them is sent back for the line to be added.
-2. **Research** — highly-rated related designs, verbatim URLs, what transfers. Recorded in the job's research log.
-3. **Direction** — the five lines, before touching anything.
-4. **Copy first, then plan, then build** — to the tokens in [`references/tokens.md`](references/tokens.md) and the motion tables in [`references/motion.md`](references/motion.md).
-5. **Gate** — `node scripts/check.mjs <target-dir>` plus looking at the page in a real browser at 1440 / 1024 / 768 / 390 and a 320px overflow walk. At most three fix-and-recheck rounds; after the third, open items are reported, never silently retried.
-6. **Report, then file the learning** — what changed, the research log, the gate output, every waiver with its reason, what could not be checked.
+1. **Brief in one line**: what is sold or shown, for whom, the one main action. The brief names the mode and the skill; a brief without them is sent back for the line to be added.
+2. **Research**: highly-rated related designs, verbatim URLs, what transfers. Recorded in the job's research log.
+3. **Direction**: the five lines, before touching anything.
+4. **Copy first, then plan, then build**, to the tokens in [`references/tokens.md`](references/tokens.md) and the motion tables in [`references/motion.md`](references/motion.md).
+5. **Gate**: `node scripts/check.mjs <target-dir>` plus looking at the page in a real browser at 1440 / 1024 / 768 / 390 and a 320px overflow walk. At most three fix-and-recheck rounds; after the third, open items are reported, never silently retried.
+6. **Report, then file the learning**, what changed, the research log, the gate output, every waiver with its reason, what could not be checked.
 
 Gate options: `[--waivers <file>] [--facts <facts.json>] [--allowlist <allowlist.json>] [--dense] [--job-dir <dir>]`. `--facts` is the Persuade brief's fact list; `--allowlist` exempts proper nouns from the sentence-case copy rule; `--dense` declares a brief-requested dense dashboard, allowing a fourth body size; `--job-dir` tells the gate where the image-first job records (`job.json`, `analysis.json`) live.
 
@@ -138,7 +138,7 @@ Exit codes: 0 pass, 1 fail, 2 cannot-check.
 ## Agent Skill
 
 - **Name:** `design-taste` (see [`skill.yaml`](skill.yaml)).
-- **Trigger:** any visual build, redesign, restyle, polish or review in any mode — a page, report, dashboard, deck or image-led asset. The brief names the mode and the skill; the skill is not invoked on its own without that line.
+- **Trigger:** any visual build, redesign, restyle, polish or review in any mode, a page, report, dashboard, deck or image-led asset. The brief names the mode and the skill; the skill is not invoked on its own without that line.
 - **Install:** clone this repo and point the agent at `SKILL.md`, or copy the folder into the skills directory your agent loads from.
 - **Guardrails:** research before design; no invented facts or figures; motion only where the mode earns it; the gate runs before delivery and no delivery happens on `GATE: OPEN`; waivers are written with reasons; rules are never weakened to pass.
 - **MCP:** this package ships no MCP server. The automated surface is the gate command above.
@@ -147,14 +147,14 @@ Exit codes: 0 pass, 1 fail, 2 cannot-check.
 <details>
 <summary>The 16 checkers</summary>
 
-- `contrast.mjs` — Gate 1: WCAG AA contrast on text/background pairs.
-- `perf.mjs` — Gate 2: static weight, external requests, WebGL and image/font budgets.
-- `mobile.mjs`, `rows.mjs`, `inner-overflow.mjs` — Gate 3: mobile geometry, table-row visibility, overflow at 320px and 390px.
-- `motion.mjs`, `scroll.mjs` — Gate 4: motion properties, curves and durations; pinned scenes, scrub, parallax, reduced motion.
-- `copy-lint.mjs`, `persuade.mjs` — Gate 5: copy rules; Persuade quality (hero visual, call-to-action target, FAQ fact coverage, invented claims).
-- `visual.mjs`, `slop.mjs`, `consistency.mjs`, `image-first.mjs` — Gate 6: screenshots at the four widths; generic/template patterns; one-system consistency; image-first records.
-- `tokens.mjs` — the token system: font families, body sizes, spacing scale, radii, one accent.
-- `a11y.mjs`, `meta.mjs` — cross-gate: accessibility basics and head/metadata, on every page.
+- `contrast.mjs`: Gate 1: WCAG AA contrast on text/background pairs.
+- `perf.mjs`: Gate 2: static weight, external requests, WebGL and image/font budgets.
+- `mobile.mjs`, `rows.mjs`, `inner-overflow.mjs`: Gate 3: mobile geometry, table-row visibility, overflow at 320px and 390px.
+- `motion.mjs`, `scroll.mjs`: Gate 4: motion properties, curves and durations; pinned scenes, scrub, parallax, reduced motion.
+- `copy-lint.mjs`, `persuade.mjs`: Gate 5: copy rules; Persuade quality (hero visual, call-to-action target, FAQ fact coverage, invented claims).
+- `visual.mjs`, `slop.mjs`, `consistency.mjs`, `image-first.mjs`: Gate 6: screenshots at the four widths; generic/template patterns; one-system consistency; image-first records.
+- `tokens.mjs`: the token system: font families, body sizes, spacing scale, radii, one accent.
+- `a11y.mjs`, `meta.mjs`: cross-gate: accessibility basics and head/metadata, on every page.
 
 Gate 7 is human judgement: if you swapped the product name for another product's, would the screen still fit? If yes, push the direction harder.
 
@@ -189,7 +189,7 @@ cd design-taste-by-archibonghq
 node scripts/check.mjs tests/fixtures/check/pass/clean-target/target
 ```
 
-Fixtures under `tests/fixtures/` pair each checker scenario with an `expected.json`, so a checker change can be judged against known pass and fail pages. When a rule changes, the checker and its fixtures change with it — a rule that can be measured ships with the measurement. The read-only repository checks in [`ci/`](ci/) are documented in [`ci/README.md`](ci/README.md).
+Fixtures under `tests/fixtures/` pair each checker scenario with an `expected.json`, so a checker change can be judged against known pass and fail pages. When a rule changes, the checker and its fixtures change with it, a rule that can be measured ships with the measurement. The read-only repository checks in [`ci/`](ci/) are documented in [`ci/README.md`](ci/README.md).
 
 ## Status and Roadmap
 
@@ -219,6 +219,6 @@ Research sources named in the skill (design galleries and pattern libraries) rem
 
 MIT. You may use, copy, modify and distribute this skill, including commercially, provided the copyright and permission notices are kept. The full text is in [`LICENSE`](LICENSE).
 
-Maintained by Peter Archibong (ArchibongHQ) — https://github.com/ArchibongHQ
+Maintained by Peter Archibong (ArchibongHQ): https://github.com/ArchibongHQ
 
 If this saved you time, a star helps others find it.
