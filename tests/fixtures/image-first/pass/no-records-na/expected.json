@@ -1,0 +1,16 @@
+{
+  "exit": 0,
+  "argv": [
+    "."
+  ],
+  "contains": [
+    "RESULT: NOT-APPLICABLE",
+    "NOT-APPLICABLE IF-EMPTY"
+  ],
+  "not_contains": [
+    "IF-COUNT",
+    "IF-ANALYSIS",
+    "FAIL "
+  ],
+  "json": true
+}

@@ -1,0 +1,11 @@
+{
+  "exit": 2,
+  "argv": [
+    "--mode",
+    "Operate"
+  ],
+  "contains": [
+    "unknown flag",
+    "--mode"
+  ]
+}

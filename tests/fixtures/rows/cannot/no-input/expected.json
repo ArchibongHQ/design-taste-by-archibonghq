@@ -1,0 +1,9 @@
+{
+  "exit": 2,
+  "contains": [
+    "CHECK rows",
+    "RESULT: CANNOT-CHECK",
+    "R-NOFILE"
+  ],
+  "argv": []
+}

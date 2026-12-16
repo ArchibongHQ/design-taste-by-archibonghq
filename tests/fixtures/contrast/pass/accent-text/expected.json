@@ -3,9 +3,7 @@
   "contains": [
     "CHECK contrast",
     "RESULT: PASS",
-    "C-ACCENT",
-    "#FFB800",
-    "PASS C-ACCENT"
+    "PASS C-RATIO"
   ],
   "not_contains": [
     "FAIL ",

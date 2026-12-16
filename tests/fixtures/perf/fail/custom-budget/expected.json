@@ -1,0 +1,14 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK perf",
+    "RESULT: FAIL",
+    "P-WEIGHT",
+    "job budget"
+  ],
+  "argv": [
+    "--budget-kib",
+    "0.5",
+    "index.html"
+  ]
+}

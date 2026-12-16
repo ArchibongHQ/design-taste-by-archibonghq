@@ -2,7 +2,11 @@
   "waivers": [
     {
       "rule": "MO-NODUMP",
-      "reason": "Known-bad capture; the other captures cover both widths."
+      "reason": "Known-bad capture; the other captures cover both widths.",
+      "checker": "mobile",
+      "decider": "owner",
+      "date": "2026-12-16",
+      "closes": "the wording or capture is replaced and the checker passes"
     }
   ]
 }

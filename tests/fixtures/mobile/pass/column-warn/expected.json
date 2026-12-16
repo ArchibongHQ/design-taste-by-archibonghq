@@ -1,0 +1,11 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK mobile",
+    "RESULT: PASS",
+    "WARN MO-COLUMN-390"
+  ],
+  "not_contains": [
+    "FAIL "
+  ]
+}

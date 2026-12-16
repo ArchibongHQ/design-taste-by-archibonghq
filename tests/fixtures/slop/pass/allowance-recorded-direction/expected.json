@@ -1,0 +1,18 @@
+{
+  "exit": 0,
+  "argv": [
+    "index.html",
+    "style.css",
+    "."
+  ],
+  "contains": [
+    "CHECK slop",
+    "RESULT: PASS",
+    "ALLOWED S-KICKER",
+    "recorded direction"
+  ],
+  "not_contains": [
+    "FAIL "
+  ],
+  "json": true
+}

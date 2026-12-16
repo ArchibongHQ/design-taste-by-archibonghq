@@ -1,0 +1,12 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK motion",
+    "RESULT: PASS",
+    "M-ENTRANCE",
+    "motion-rich"
+  ],
+  "not_contains": [
+    "FAIL "
+  ]
+}

@@ -3,7 +3,11 @@
     {
       "rule": "C-HYPE",
       "location": "nowhere.html",
-      "reason": "Wrong file."
+      "reason": "Wrong file.",
+      "checker": "copy-lint",
+      "decider": "owner",
+      "date": "2026-12-16",
+      "closes": "the wording or capture is replaced and the checker passes"
     }
   ]
 }

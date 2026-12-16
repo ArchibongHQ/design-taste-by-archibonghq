@@ -1,0 +1,11 @@
+{
+  "slopAllowance": {
+    "devices": [
+      "eyebrow",
+      "uppercase-label",
+      "numbering"
+    ],
+    "source": "recorded direction",
+    "note": "Eyebrows, uppercase tracked labels and step numbers appear in the hero and outline reference images and carry real information: the course identity and duration, and the week order of the four steps."
+  }
+}

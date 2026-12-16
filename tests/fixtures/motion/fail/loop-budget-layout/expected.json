@@ -1,0 +1,16 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK motion",
+    "RESULT: FAIL",
+    "M-LOOP-BUDGET",
+    "M-LOOP-LAYOUT",
+    "FAIL M-PAUSE",
+    "3 infinite loops"
+  ],
+  "argv": [
+    "--loop-budget",
+    "2",
+    "style.css"
+  ]
+}

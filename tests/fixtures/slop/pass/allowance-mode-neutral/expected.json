@@ -1,0 +1,21 @@
+{
+  "exit": 0,
+  "argv": [
+    "index.html",
+    "style.css",
+    "."
+  ],
+  "contains": [
+    "CHECK slop",
+    "RESULT: PASS",
+    "ALLOWED S-KICKER",
+    "ALLOWED S-UPPERCASE",
+    "ALLOWED S-NUMBERING"
+  ],
+  "not_contains": [
+    "FAIL ",
+    "CANNOT-CHECK",
+    "S-ALLOWANCE"
+  ],
+  "json": true
+}

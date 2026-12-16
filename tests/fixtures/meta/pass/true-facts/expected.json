@@ -1,0 +1,11 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK meta",
+    "RESULT: PASS",
+    "M-LLMS"
+  ],
+  "not_contains": [
+    "FAIL "
+  ]
+}

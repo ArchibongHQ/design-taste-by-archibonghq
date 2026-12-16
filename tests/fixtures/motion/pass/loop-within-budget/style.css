@@ -1,0 +1,4 @@
+.ticker-loop { animation: drift 3s linear infinite; }
+.ticker:hover .ticker-loop { animation-play-state: paused; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-40px); } }
+@media (prefers-reduced-motion: reduce) { .ticker-loop { animation: none; } }

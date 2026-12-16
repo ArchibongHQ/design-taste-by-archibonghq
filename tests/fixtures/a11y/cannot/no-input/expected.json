@@ -1,0 +1,9 @@
+{
+  "exit": 2,
+  "contains": [
+    "CHECK a11y",
+    "RESULT: CANNOT-CHECK",
+    "A-NOINPUT"
+  ],
+  "argv": []
+}

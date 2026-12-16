@@ -1,0 +1,12 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK copy-lint",
+    "RESULT: PASS",
+    "C-PLACEHOLDER"
+  ],
+  "not_contains": [
+    "FAIL ",
+    "CANNOT-CHECK"
+  ]
+}

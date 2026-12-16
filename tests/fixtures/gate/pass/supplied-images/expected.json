@@ -1,7 +1,7 @@
 {
   "exit": 0,
   "contains": [
-    "GATE: PASS",
+    "GATE: OPEN-WITH-FINDINGS",
     "CHECKER image-first CANNOT-CHECK"
   ],
   "json": true

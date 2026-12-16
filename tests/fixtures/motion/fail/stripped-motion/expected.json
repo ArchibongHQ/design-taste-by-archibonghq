@@ -1,0 +1,13 @@
+{
+  "exit": 1,
+  "argv": [
+    "--prior-motion-count",
+    "5",
+    "style.css"
+  ],
+  "contains": [
+    "CHECK motion",
+    "RESULT: FAIL",
+    "FAIL M-MOTION-STRIPPED"
+  ]
+}

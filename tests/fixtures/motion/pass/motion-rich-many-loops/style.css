@@ -1,0 +1,8 @@
+.a-loop { animation: drift 3s linear infinite; }
+.b-loop { animation: drift 3s linear infinite; }
+.c-loop { animation: drift 3s linear infinite; }
+.d-loop { animation: drift 3s linear infinite; }
+.e-loop { animation: drift 3s linear infinite; }
+.wrap:hover .a-loop { animation-play-state: paused; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

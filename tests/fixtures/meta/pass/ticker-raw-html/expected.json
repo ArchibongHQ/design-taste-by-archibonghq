@@ -1,0 +1,11 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK meta",
+    "M-RAW-TICKER",
+    "ticker items present in raw HTML"
+  ],
+  "not_contains": [
+    "FAIL "
+  ]
+}
