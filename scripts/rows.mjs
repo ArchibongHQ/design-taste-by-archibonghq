@@ -14,9 +14,10 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { resolve } from 'node:path';
+import { resolveChrome, chromeNotFoundDetail } from './chrome.mjs';
 
 const CHECKER = 'rows';
-const CHROME = process.env.HOME + '/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome';
+const CHROME = resolveChrome();
 
 const findings = [];
 const seen = new Set();
@@ -37,7 +38,7 @@ function add(level, rule, location, detail) {
 // waited for, and one retry with a fresh browser covers a transient
 // startup failure. A second failure is CANNOT-CHECK, never a pass.
 async function probeOnce(file, width) {
-  if (!existsSync(CHROME)) return { error: 'chrome not found at ' + CHROME };
+  if (!CHROME) return { error: chromeNotFoundDetail() };
   const profile = mkdtempSync(join(tmpdir(), 'design-taste-chrome-'));
   const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--no-sandbox', '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank'], { stdio: 'ignore' });
   let ws = null;

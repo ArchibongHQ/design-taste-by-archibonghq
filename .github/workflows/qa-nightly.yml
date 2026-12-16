@@ -22,12 +22,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Link runner Chrome where the browser checkers look
+      - name: Show runner Chrome (browser checkers resolve it themselves)
         run: |
           chrome="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
           test -n "$chrome"
-          mkdir -p "$HOME/.cache/ms-playwright/chromium-1255/chrome-linux64"
-          ln -s "$chrome" "$HOME/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome"
           "$chrome" --version
       - name: Run full test suite (flags off and on)
         run: python3 .qa/qa_enforcement.py check --flag-mode both
