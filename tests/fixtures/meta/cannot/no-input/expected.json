@@ -1,0 +1,9 @@
+{
+  "exit": 2,
+  "contains": [
+    "CHECK meta",
+    "RESULT: CANNOT-CHECK",
+    "M-NOINPUT"
+  ],
+  "argv": []
+}

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// motion.mjs — Gate 4 (motion check).
+// motion.mjs - motion-rich default gate and guardrails (owner global
+// rule 16 Dec 2026 04:07 WAT). Missing or stripped motion fails;
+// loops are counted, never minimised by default.
 // Inputs: one CSS file. Reports motion-rule violations; never fixes.
 // Parser limits: the hand-rolled CSS parser below understands flat rule
 // sets plus @media and @keyframes. Nested rules (a `{` inside a rule body,
@@ -29,7 +31,7 @@ function add(level, rule, location, detail) {
   const key = level + '|' + rule + '|' + location + '|' + d;
   if (seen.has(key)) return;
   seen.add(key);
-  findings.push({ level, rule, location, detail: d });
+  findings.push({ level, rule, location, detail: d, hard: level === 'FAIL' && (rule === 'M-MOTION-RICH' || rule === 'M-MOTION-STRIPPED' || rule === 'M-PAUSE' || rule === 'M-GATED' || (rule === 'M-LOOP-LAYOUT' && /no proven reduced-motion or pause/.test(d))) });
 }
 function computeResult() {
   if (findings.some(f => f.level === 'FAIL')) return 'FAIL';
@@ -238,9 +240,11 @@ function keyframeProps(keyframes, name) {
 // ---- Motion checks ----
 function checkMotion(parsed, file) {
   for (const ex of parsed.exotic) add('CANNOT-CHECK', 'M-EXOTIC', file + ':' + ex.line, 'exotic CSS (' + ex.construct + ') cannot be parsed');
-  if (parsed.exotic.length) return { hasMotion: false, hasReduced: false, reducedRemoves: false, reducedKeeps: false, entranceNames: new Map() }; // unparseable input: nothing else can be checked reliably
+  if (parsed.exotic.length) return { hasMotion: false, hasReduced: false, reducedRemoves: false, reducedKeeps: false, entranceNames: new Map(), loops: [], keyframeCount: 0, hasPause: false, motionCount: 0 }; // unparseable input: nothing else can be checked reliably
   const entranceNames = new Map(); // name -> file:line of first reference
-  let hasMotion = false, hasReduced = false, reducedRemoves = false, reducedKeeps = false;
+  let hasMotion = false, hasReduced = false, reducedRemoves = false, reducedKeeps = false, motionCount = 0;
+  const loops = []; // {name, line, props}
+  let hasPause = false;
   for (const rule of parsed.rules) {
     const loc = file + ':' + rule.line;
     const map = declMap(rule);
@@ -265,7 +269,7 @@ function checkMotion(parsed, file) {
             if (/^-?0(\.0+)?$/.test(t)) return 0; // unitless 0 is 0s
             return parseTime(t);
           });
-          // v2.0.0: durations of 0.01ms count as removal — the reduced-motion
+          // v2.0.0: durations of 0.01ms count as removal - the reduced-motion
           // snippet in references/motion.md zeroes durations to 0.01ms
           // (gentler, not zero) rather than killing transitions outright.
           if (vals.length && vals.every((ms) => ms <= 1)) reducedRemoves = true;
@@ -293,19 +297,36 @@ function checkMotion(parsed, file) {
     }
     for (const d of map.get('animation-name') || []) for (const n of splitTopLevel(d.value)) if (n !== 'none') animations.push({ name: n, duration: null, delay: null, timing: null, infinite: false, line: d.line, kind: 'animation-name' });
     if (transitions.length || animations.length) hasMotion = true;
+    if (!inReduced) motionCount += transitions.length + animations.length;
+    for (const d of rule.decls) {
+      if (d.prop === 'animation-play-state' && /paused/.test(d.value)) hasPause = true;
+    }
+    // Content never gated: copy held at opacity 0 or visibility hidden
+    // with no animation in the same rule waits on script or scroll.
+    if (!inReduced && animations.length === 0 && /reveal|hero|headline|content|^h[1-6]\b/.test(selLower)) {
+      for (const d of rule.decls) {
+        if ((d.prop === 'opacity' && /^0(\.0+)?$/.test(d.value.trim())) || (d.prop === 'visibility' && d.value.trim() === 'hidden')) {
+          add('FAIL', 'M-GATED', file + ':' + d.line, 'content selector "' + sel + '" held at ' + d.prop + ': ' + d.value.trim() + ' with no animation; content is never gated on motion, readable with motion paused, offscreen or unsupported');
+        }
+      }
+    }
+    for (const a of animations) {
+      const iterInf = a.infinite || (map.get('animation-iteration-count') || []).some(x => /\binfinite\b/.test(x.value));
+      if (iterInf) loops.push({ name: a.name, line: a.line, props: a.name ? keyframeProps(parsed.keyframes, a.name) : null });
+    }
     for (const a of animations) {
       if (a.name && /fade|enter|rise|slide-in|appear/i.test(a.name) && !entranceNames.has(a.name)) entranceNames.set(a.name, file + ':' + a.line);
     }
     // M-TRANSALL + M-PROP (transitions).
     for (const t of transitions) {
-      if (t.property === 'all') add('FAIL', 'M-TRANSALL', file + ':' + t.line, 'transition: all — name the properties');
+      if (t.property === 'all') add('FAIL', 'M-TRANSALL', file + ':' + t.line, 'transition: all - name the properties');
       if (t.property === 'all') {
-        add('FAIL', 'M-PROP', file + ':' + t.line, 'animates all — transform/opacity only (+ clip-path, accordion height)');
+        add('FAIL', 'M-PROP', file + ':' + t.line, 'animates all - transform/opacity only (+ clip-path, accordion height)');
       } else if (!ALLOWED_PROPS.has(t.property)) {
         if (t.property === 'height' && isAccordion) {
-          add('PASS', 'M-PROP', file + ':' + t.line, 'accordion height exception — height allowed on "' + sel + '"');
+          add('PASS', 'M-PROP', file + ':' + t.line, 'accordion height exception - height allowed on "' + sel + '"');
         } else {
-          add('FAIL', 'M-PROP', file + ':' + t.line, 'animates ' + t.property + ' — transform/opacity/colour only (+ clip-path, accordion height)');
+          add('FAIL', 'M-PROP', file + ':' + t.line, 'animates ' + t.property + ' - transform/opacity/colour only (+ clip-path, accordion height)');
         }
       }
     }
@@ -315,7 +336,7 @@ function checkMotion(parsed, file) {
       const props = keyframeProps(parsed.keyframes, a.name);
       if (!props) continue;
       for (const p of props) {
-        if (!ALLOWED_PROPS.has(p)) add('FAIL', 'M-PROP', file + ':' + a.line, 'animation "' + a.name + '" animates ' + p + ' — transform/opacity/colour only (+ clip-path, accordion height)');
+        if (!ALLOWED_PROPS.has(p)) add('FAIL', 'M-PROP', file + ':' + a.line, 'animation "' + a.name + '" animates ' + p + ' - transform/opacity/colour only (+ clip-path, accordion height)');
       }
     }
     // M-CURVE / M-EASEIN.
@@ -358,7 +379,7 @@ function checkMotion(parsed, file) {
       const tokens = selLower.split(/[^a-z0-9_-]+/).filter(Boolean);
       // v2.0.0: a hyphenated token also matches on its last segment
       // ('card-loop' is a loop), but 'press' must still not catch
-      // '.press-release' — only the LAST segment counts.
+      // '.press-release' - only the LAST segment counts.
       const has = (...words) => words.some((w) => tokens.some((tok) => tok === w || tok.endsWith('-' + w)));
       if (has('flash', 'value')) return 'flash';
       if (has('loop')) return 'loop';
@@ -372,19 +393,19 @@ function checkMotion(parsed, file) {
     function checkDuration(ms, line, infinite) {
       if (ms == null) return;
       if (cls === 'flash') {
-        if (ms !== 150) add('FAIL', 'M-FLASH', file + ':' + line, 'value-change flash ' + ms + 'ms — must be 150ms');
+        if (ms !== 150) add('FAIL', 'M-FLASH', file + ':' + line, 'value-change flash ' + ms + 'ms - must be 150ms');
         return;
       }
       if (cls === 'loop' && infinite) {
-        if (ms < 2500 || ms > 4000) add('FAIL', 'M-DURATION', file + ':' + line, 'card loop ' + ms + 'ms outside 2.5–4s');
+        if (ms < 2500 || ms > 4000) add('FAIL', 'M-DURATION', file + ':' + line, 'card loop ' + ms + 'ms outside 2.5-4s');
         return;
       }
       const ranges = { menu: [125, 220], dropdown: [150, 250], sheet: [200, 500], button: [100, 180] };
       if (ranges[cls]) {
         const [lo, hi] = ranges[cls];
-        if (ms < lo || ms > hi) add('FAIL', 'M-DURATION', file + ':' + line, cls + ' ' + ms + 'ms outside ' + lo + '–' + hi + 'ms');
+        if (ms < lo || ms > hi) add('FAIL', 'M-DURATION', file + ':' + line, cls + ' ' + ms + 'ms outside ' + lo + '-' + hi + 'ms');
       } else if (ms > 300) {
-        add('FAIL', 'M-DURATION', file + ':' + line, 'unclassified ' + ms + 'ms — UI stays under 300ms');
+        add('FAIL', 'M-DURATION', file + ':' + line, 'unclassified ' + ms + 'ms - UI stays under 300ms');
       }
     }
     for (const t of transitions) checkDuration(t.duration, t.line, false);
@@ -399,7 +420,7 @@ function checkMotion(parsed, file) {
     function checkDelay(ms, line) {
       if (ms == null) return;
       if (ms > 480) add('FAIL', 'M-STAGGER', file + ':' + line, 'stagger delay ' + ms + 'ms above 480ms (max 6 items)');
-      else if (isNthChild && ms !== 0 && (ms < 30 || ms > 80)) add('FAIL', 'M-STAGGER', file + ':' + line, 'stagger step ' + ms + 'ms outside 30–80ms');
+      else if (isNthChild && ms !== 0 && (ms < 30 || ms > 80)) add('FAIL', 'M-STAGGER', file + ':' + line, 'stagger step ' + ms + 'ms outside 30-80ms');
     }
     for (const t of transitions) checkDelay(t.delay, t.line);
     for (const a of animations) checkDelay(a.delay, a.line);
@@ -410,18 +431,18 @@ function checkMotion(parsed, file) {
     // 300ms leaves content faded in screenshots.
     if (/reveal/i.test(selLower)) {
       for (const a of animations) {
-        if (a.duration != null && a.duration > 300) add('FAIL', 'M-REVEAL', file + ':' + a.line, 'reveal "' + (a.name || '') + '" ' + a.duration + 'ms — reveals stay at or under 300ms');
+        if (a.duration != null && a.duration > 300) add('FAIL', 'M-REVEAL', file + ':' + a.line, 'reveal "' + (a.name || '') + '" ' + a.duration + 'ms - reveals stay at or under 300ms');
       }
       for (const tt of transitions) {
-        if (tt.duration != null && tt.duration > 300) add('FAIL', 'M-REVEAL', file + ':' + tt.line, 'reveal transition ' + tt.duration + 'ms — reveals stay at or under 300ms');
+        if (tt.duration != null && tt.duration > 300) add('FAIL', 'M-REVEAL', file + ':' + tt.line, 'reveal transition ' + tt.duration + 'ms - reveals stay at or under 300ms');
       }
     }
-    // M-ORIGIN (v2.0.0, audit §7a gap — WARN only): popovers, menus,
+    // M-ORIGIN (v2.0.0, audit §7a gap - WARN only): popovers, menus,
     // dropdowns and tooltips that animate transform must scale from
     // their trigger (transform-origin), not centre.
     if (/popover|menu|dropdown|tooltip|select/.test(selLower)) {
       const animatesTransform = transitions.some(x => x.property === 'transform') || animations.length > 0;
-      if (animatesTransform && !map.has('transform-origin')) add('WARN', 'M-ORIGIN', loc, 'popover/menu animates transform with no transform-origin — scale from the trigger');
+      if (animatesTransform && !map.has('transform-origin')) add('WARN', 'M-ORIGIN', loc, 'popover/menu animates transform with no transform-origin - scale from the trigger');
     }
     // M-HOVERGATE.
     if (isHoverRule && !inHoverGate) {
@@ -440,7 +461,7 @@ function checkMotion(parsed, file) {
         for (const d of f.decls) {
           if (d.prop !== 'transform') continue;
           const ty = d.value.match(/translateY\(\s*(-?[\d.]+)px\s*\)/);
-          if (ty && Math.abs(parseFloat(ty[1])) > 24) add('FAIL', 'M-REVEAL', file + ':' + d.line, 'reveal "' + name + '" starts translateY(' + ty[1] + 'px) — at most 24px');
+          if (ty && Math.abs(parseFloat(ty[1])) > 24) add('FAIL', 'M-REVEAL', file + ':' + d.line, 'reveal "' + name + '" starts translateY(' + ty[1] + 'px) - at most 24px');
         }
       }
       const isStart = /^(from|0%)\b/i.test(f.selector.trim());
@@ -459,15 +480,29 @@ function checkMotion(parsed, file) {
     }
   }
   // M-ENTRANCE / M-REDUCED are page-level rules, decided by the caller
-  // across all inputs — not here, per file.
-  return { hasMotion, hasReduced, reducedRemoves, reducedKeeps, entranceNames };
+  // across all inputs - not here, per file.
+  return { hasMotion, hasReduced, reducedRemoves, reducedKeeps, entranceNames, loops, keyframeCount: parsed.keyframes.size, hasPause, motionCount };
 }
 
 // ---- main ----
 function main() {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
-  const inputs = args.filter(a => a !== '--json');
+  // Motion-rich default, owner global rule 16 Dec 2026 04:07 WAT:
+  // designs default motion-rich in every posture. This checker gates
+  // missing motion, stripped motion against a recorded prior count,
+  // and missing guardrails. It does not minimise loops by default:
+  // a loop budget binds only where the job record sets one.
+  // --owner-calm records the owner explicit say for that project.
+  let loopBudget = null;
+  const bi = args.indexOf('--loop-budget');
+  if (bi !== -1 && Number.isFinite(parseFloat(args[bi + 1]))) loopBudget = parseFloat(args[bi + 1]);
+  let priorMotionCount = null;
+  const pi = args.indexOf('--prior-motion-count');
+  if (pi !== -1 && Number.isFinite(parseFloat(args[pi + 1]))) priorMotionCount = parseFloat(args[pi + 1]);
+  const ownerCalm = args.includes('--owner-calm');
+  const flagValueIdx = new Set([bi === -1 ? -1 : bi + 1, pi === -1 ? -1 : pi + 1]);
+  const inputs = args.filter((a, i) => a !== '--json' && a !== '--loop-budget' && a !== '--prior-motion-count' && a !== '--owner-calm' && !flagValueIdx.has(i));
   if (inputs.length === 0) {
     add('CANNOT-CHECK', 'M-NOINPUT', '-', 'no input files given');
     emit(json);
@@ -476,14 +511,14 @@ function main() {
   let any = false;
   let firstChecked = null;
   // M-REDUCED / M-ENTRANCE are page-level rules: hoisted across ALL
-  // inputs — a motion-less file must not fail M-REDUCED when another
+  // inputs - a motion-less file must not fail M-REDUCED when another
   // file carries the reduced-motion block, and entrances are counted
   // across files, not per file.
-  const agg = { hasMotion: false, hasReduced: false, reducedRemoves: false, reducedKeeps: false, entranceNames: new Map() };
+  const agg = { hasMotion: false, hasReduced: false, reducedRemoves: false, reducedKeeps: false, entranceNames: new Map(), loops: [], keyframeCount: 0, hasPause: false, motionCount: 0, hasPauseControl: false, hasOffscreen: false, exotic: false };
   for (const input of inputs) {
     const ext = input.toLowerCase().split('.').pop();
     if (!existsSync(input)) { add('CANNOT-CHECK', 'M-UNREADABLE', input, 'input file not found'); continue; }
-    if (ext !== 'css') { add('CANNOT-CHECK', 'M-UNREADABLE', input, 'unsupported input type (expected .css)'); continue; }
+    if (ext !== 'css' && ext !== 'html' && ext !== 'htm') { add('CANNOT-CHECK', 'M-UNREADABLE', input, 'unsupported input type (expected .css or .html)'); continue; }
     let content;
     try {
       content = readFileSync(input, 'utf8');
@@ -491,24 +526,78 @@ function main() {
       add('CANNOT-CHECK', 'M-UNREADABLE', input, 'input file is unreadable: ' + e.message);
       continue;
     }
-    const state = checkMotion(parseCss(content), input);
+    // HTML inputs contribute their style blocks plus pause-control and
+    // offscreen-pause signals, so guardrails built in markup or script
+    // are proven instead of false-flagged.
+    let cssText = content;
+    if (ext === 'html' || ext === 'htm') {
+      cssText = [...content.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n');
+      if (/aria-label\s*=\s*["'][^"']*(pause|play)[^"']*["']|data-motion-pause|pause-motion|motion-pause/i.test(content)) agg.hasPauseControl = true;
+      if (/IntersectionObserver/.test(content)) agg.hasOffscreen = true;
+      if (/animation-play-state\s*:\s*paused/.test(content)) agg.hasPause = true;
+    }
+    const state = checkMotion(parseCss(cssText), input);
     agg.hasMotion = agg.hasMotion || state.hasMotion;
     agg.hasReduced = agg.hasReduced || state.hasReduced;
     agg.reducedRemoves = agg.reducedRemoves || state.reducedRemoves;
     agg.reducedKeeps = agg.reducedKeeps || state.reducedKeeps;
     for (const [name, loc] of state.entranceNames) if (!agg.entranceNames.has(name)) agg.entranceNames.set(name, loc);
+    for (const l of state.loops || []) agg.loops.push({ ...l, file: input });
+    agg.keyframeCount += state.keyframeCount || 0;
+    agg.hasPause = agg.hasPause || state.hasPause;
+    agg.motionCount += state.motionCount || 0;
+    if (findings.some((f) => f.rule === 'M-EXOTIC')) agg.exotic = true;
     if (!firstChecked) firstChecked = input;
     any = true;
   }
   if (any) {
-    if (agg.entranceNames.size > 1) {
-      const lines = [...agg.entranceNames.values()];
-      add('FAIL', 'M-ENTRANCE', lines[1], agg.entranceNames.size + ' entrance animations on load — at most one');
+    if (agg.entranceNames.size > 0) {
+      add('PASS', 'M-ENTRANCE', firstChecked, agg.entranceNames.size + ' entrance animation' + (agg.entranceNames.size === 1 ? '' : 's') + ' counted; motion-rich default, entrances are not minimised');
+    }
+    // Motion-rich gate: missing or stripped motion fails unless the
+    // owner explicit calm say for this project is recorded.
+    if (!agg.hasMotion && agg.exotic) {
+      add('CANNOT-CHECK', 'M-MOTION-RICH', firstChecked, 'motion presence not proven from unparseable CSS; motion-rich default cannot be judged here');
+    } else if (!agg.hasMotion) {
+      if (ownerCalm) add('ALLOWED', 'M-MOTION-RICH', firstChecked, 'no motion found, allowed by the recorded owner explicit calm decision for this project');
+      else add('FAIL', 'M-MOTION-RICH', firstChecked, 'no animation or transition found; designs default motion-rich in every posture, restore and enhance motion or record the owner explicit calm say for this project');
+    } else {
+      add('PASS', 'M-MOTION-RICH', firstChecked, agg.motionCount + ' motion declaration' + (agg.motionCount === 1 ? '' : 's') + ' counted; motion-rich default present');
+      add('WARN', 'M-MOBILE-PROOF', firstChecked, 'mobile motion proof not proven by static check: prove on a phone-sized viewport and a real device where the surface ships to phones, or state not proven');
+    }
+    if (priorMotionCount !== null && !agg.exotic && agg.motionCount < priorMotionCount) {
+      if (ownerCalm) add('ALLOWED', 'M-MOTION-STRIPPED', firstChecked, 'motion count ' + agg.motionCount + ' below the prior inventory of ' + priorMotionCount + ', allowed by the recorded owner explicit calm decision for this project');
+      else add('FAIL', 'M-MOTION-STRIPPED', firstChecked, 'motion count ' + agg.motionCount + ' below the prior inventory of ' + priorMotionCount + '; never strip or calm animations without the owner explicit say for this project, restore and enhance prior motion');
     }
     // M-REDUCED fails only when the target has motion: a motion-less
     // target needs no reduced-motion block.
+    // v3.0.0 motion_audit contract: counts per file, loop budget as
+    // WARN against the recorded job budget, layout-property animation
+    // in loops, offscreen-pause and reduced-motion presence reported
+    // as proven or not proven. Measure motion, never route by label.
+    if (agg.loops.length > 0) {
+      add('PASS', 'M-LOOPS', firstChecked, agg.keyframeCount + ' keyframes, ' + agg.loops.length + ' infinite loop' + (agg.loops.length === 1 ? '' : 's') + ' counted');
+      if (loopBudget !== null && agg.loops.length > loopBudget) {
+        add('WARN', 'M-LOOP-BUDGET', firstChecked, agg.loops.length + ' infinite loops over the explicit job-record loop budget of ' + loopBudget + ' per viewport');
+      }
+      const LAYOUT_PROPS = new Set(['left', 'top', 'right', 'bottom', 'width', 'height', 'margin', 'padding', 'max-height', 'min-height']);
+      for (const l of agg.loops) {
+        if (!l.props) continue;
+        for (const prop of l.props) {
+          if (LAYOUT_PROPS.has(prop)) {
+            const hardLine = !agg.hasReduced || !agg.hasPause;
+            add('FAIL', 'M-LOOP-LAYOUT', l.file + ':' + l.line, 'infinite loop "' + (l.name || '') + '" animates layout property ' + prop + (hardLine ? ' with no proven reduced-motion or pause duty met' : ''));
+          }
+        }
+      }
+      if (!agg.hasPause && !agg.hasPauseControl && !agg.hasOffscreen) {
+        add('FAIL', 'M-PAUSE', firstChecked, 'moving content with no pause signal proven; guardrails require a pause control default playing and offscreen pause, content never gated');
+      } else {
+        add('PASS', 'M-PAUSE', firstChecked, 'pause signal present for moving content; pause control default playing and offscreen pause still proved on mobile in the report');
+      }
+    }
     if (agg.hasMotion) {
-      if (!agg.hasReduced) add('FAIL', 'M-REDUCED', firstChecked, 'no prefers-reduced-motion block');
+      if (!agg.hasReduced) add('FAIL', 'M-REDUCED', firstChecked, 'no prefers-reduced-motion block, reduced-motion presence not proven');
       else if (!agg.reducedRemoves || agg.reducedKeeps) add('FAIL', 'M-REDUCED', firstChecked, 'prefers-reduced-motion block does not remove movement');
     }
   }

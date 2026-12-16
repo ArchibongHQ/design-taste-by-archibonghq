@@ -4,6 +4,6 @@
     "CHECK perf",
     "RESULT: PASS",
     "P-WEIGHT",
-    "350.0 KB"
+    "350.0 KiB"
   ]
 }

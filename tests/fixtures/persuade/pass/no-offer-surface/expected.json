@@ -1,0 +1,13 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK persuade",
+    "RESULT: NOT-APPLICABLE",
+    "NOT-APPLICABLE P-NOT-APPLICABLE"
+  ],
+  "not_contains": [
+    "FAIL ",
+    "CANNOT-CHECK"
+  ],
+  "json": true
+}

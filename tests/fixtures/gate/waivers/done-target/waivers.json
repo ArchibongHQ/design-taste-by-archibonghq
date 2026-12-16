@@ -2,7 +2,11 @@
   "waivers": [
     {
       "rule": "C-HYPE",
-      "reason": "Reviewer confirmed the wording is a quoted customer phrase, not our claim."
+      "reason": "Reviewer confirmed the wording is a quoted customer phrase, not our claim.",
+      "checker": "copy-lint",
+      "decider": "owner",
+      "date": "2026-12-16",
+      "closes": "the wording or capture is replaced and the checker passes"
     }
   ]
 }

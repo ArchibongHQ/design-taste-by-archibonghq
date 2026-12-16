@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# lint-parity.sh — lint/test/build parity across the planner repos (staged
-# enforcement pack, text-audit 2026-12-04, classification flag #6).
-# Solar + homelab ship .oxlintrc.json; EV has none — lint runs on
+# lint-parity.sh - lint/test/build parity across planner-style repos.
+# A repo with no lint config runs on defaults, a parity gap.
+# This check makes the gap fail loudly.
 # defaults there, a parity gap. This check makes the gap fail loudly.
 # Usage: lint-parity.sh <project-dir> [<project-dir>...]
 #   For each dir: .oxlintrc.json must exist, and package.json must define

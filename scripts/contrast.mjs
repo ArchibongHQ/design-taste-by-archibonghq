@@ -1,8 +1,8 @@
-// contrast.mjs — Gate 1: WCAG AA contrast on text/background pairs.
+// contrast.mjs - Gate 1: WCAG AA contrast on text/background pairs.
 // Node stdlib only. Read-only: never writes to the files it checks.
 // STAGED COPY (text-audit 2026-12-04 enforcement pack): extends the live
 // checker to resolve the effective (inherited/parent) background from the
-// page DOM before reporting C-NOPAIRS — see the "DOM walk" section below.
+// page DOM before reporting C-NOPAIRS - see the "DOM walk" section below.
 // Original live file: ~/workspace/custom-skills/design-taste/scripts/contrast.mjs
 // Parser limits (hand-rolled CSS subset): understands flat rule blocks
 // (`selector { prop: value; ... }`), /* */ comments, @media/@supports/
@@ -14,7 +14,9 @@
 import { readFileSync, existsSync } from 'node:fs';
 
 const CHECKER = 'contrast';
-const HOUSE_ACCENT = '#ffb800'; // house accent, SPEC section 3
+// v3.0.0: no hardcoded house accent colour. A house colour is one
+// project choice, not a default. The accent comes from --accent tokens
+// in the CSS under check; absence is measured from colours in use.
 const BODY_MIN = 4.5;
 const LARGE_MIN = 3.0;
 const PX_PER_REM = 16; // rem/em are converted at the root size
@@ -29,7 +31,7 @@ function add(level, rule, location, detail) {
   const key = level + '|' + rule + '|' + loc + '|' + d;
   if (seen.has(key)) return;
   seen.add(key);
-  findings.push({ level, rule, location: loc, detail: d });
+  findings.push({ level, rule, location: loc, detail: d, hard: level === 'FAIL' });
 }
 
 // ---------- colour helpers ----------
@@ -207,20 +209,20 @@ function extractCssText(content, file) {
 // When the input is HTML, build a minimal element tree (tag, id, classes,
 // parent) and a small selector matcher (type, .class, #id, *, descendant
 // and child combinators, comma groups). Pseudo-classes, attribute
-// selectors and other complex selectors are NOT matched — a rule using
+// selectors and other complex selectors are NOT matched - a rule using
 // them falls back to the old body-background behaviour, never to a guess.
 // For a lone-colour rule, the effective background is the nearest
 // ancestor (including the element itself) whose matching rules declare a
 // parseable background-color. Two cascade guards keep this honest:
 //  (1) the rule under test must be the WINNING `color` declaration for
-//      the element (specificity, then document order) — otherwise the
+//      the element (specificity, then document order) - otherwise the
 //      text's real colour comes from another rule, checked on its own
 //      turn, and pairing this rule's colour with that element's
 //      background would be a false FAIL (e.g. generic `a` vs `.hero-cta`);
 //  (2) the background taken from an ancestor is likewise the winning
 //      `background-color`/`background` declaration for that ancestor.
 // Specificity is the standard (id, class, type) count; `!important` is
-// NOT modelled (a rule with !important is treated by its specificity —
+// NOT modelled (a rule with !important is treated by its specificity -
 // documented approximation). This replaces the old C-NOPAIRS for any
 // text whose backdrop is painted by a parent (e.g. a card), which the
 // old checker paired against the body background or could not pair at all.
@@ -505,7 +507,6 @@ function main() {
       }
     }
     const accentSet = new Set(parsed.accentValues);
-    accentSet.add(HOUSE_ACCENT);
     for (let ri = 0; ri < parsed.rules.length; ri++) {
       const r = parsed.rules[ri];
       if (r.selector === ':root') continue;
@@ -532,21 +533,21 @@ function main() {
       const fg = parseColor(colorRaw);
       if (!fg) continue; // hsl()/named/var() colours are not parsed
       if (fg.invalid) {
-        add('CANNOT-CHECK', 'C-NOPAIRS', loc, `invalid colour ${colorRaw} (rgb channels must be 0–255)`);
+        add('CANNOT-CHECK', 'C-NOPAIRS', loc, `invalid colour ${colorRaw} (rgb channels must be 0-255)`);
         continue;
       }
       let bg = null;
       if (bgRaw) {
         bg = parseColor(bgRaw);
         if (bg && bg.invalid) {
-          add('CANNOT-CHECK', 'C-NOPAIRS', loc, `invalid colour ${bgRaw} (rgb channels must be 0–255)`);
+          add('CANNOT-CHECK', 'C-NOPAIRS', loc, `invalid colour ${bgRaw} (rgb channels must be 0-255)`);
           continue;
         }
       }
       if (!bg && elements) {
         // Resolve the effective background from the page first: the
         // nearest ancestor (self first) that paints a background. This
-        // takes precedence over the body background — text on a card
+        // takes precedence over the body background - text on a card
         // sits on the card, not the body. Each distinct effective
         // background gets its own measured pair; a lone colour is only
         // C-NOPAIRS when no ancestor paints one anywhere.

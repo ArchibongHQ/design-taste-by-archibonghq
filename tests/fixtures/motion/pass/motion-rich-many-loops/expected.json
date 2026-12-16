@@ -1,0 +1,13 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK motion",
+    "RESULT: PASS",
+    "M-MOTION-RICH",
+    "5 infinite loops"
+  ],
+  "not_contains": [
+    "M-LOOP-BUDGET",
+    "FAIL "
+  ]
+}

@@ -39,3 +39,13 @@ post-run sweep fails the run if any materialized file is left over. Run
 symlink should remain under `tests/fixtures/` afterwards. To add a new
 binary fixture, drop in the `.png.b64` (base64 of the exact bytes) and
 never the `.png` itself; to add a symlink fixture, add a `links.json`.
+
+## Generated heavy fixtures
+
+Perf cases that must weigh a heavy asset carry `generate.json`, a
+declarative recipe (`{"file": "large.css", "kind": "css", "bytes": 405014}`)
+instead of hundreds of kilobytes of repeated filler in the tree. The
+runner writes the asset deterministically before the case (kinds: `css`,
+`binary`, `html-pad`; bytes capped; target inside the case directory)
+and removes it afterwards. The post-run sweep fails if a generated file
+is left over.

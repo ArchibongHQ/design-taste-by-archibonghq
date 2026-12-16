@@ -3,7 +3,7 @@
   "contains": [
     "CHECK contrast",
     "RESULT: FAIL",
-    "C-ACCENT",
+    "C-RATIO",
     "#FFB800"
   ]
 }

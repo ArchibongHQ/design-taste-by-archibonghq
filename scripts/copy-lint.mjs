@@ -1,13 +1,13 @@
-// copy-lint.mjs — Gate 5: copy check (hype, claims, exclamations,
+// copy-lint.mjs - Gate 5: copy check (hype, claims, exclamations,
 // greetings, trailing periods, sentence case).
 // Node stdlib only. Read-only: never writes to the files it checks.
 // STAGED COPY (text-audit 2026-12-04 enforcement pack): adds a
-// proper-noun allowlist for the sentence-case rule —
+// proper-noun allowlist for the sentence-case rule -
 //   node copy-lint.mjs --allowlist <allowlist.json> <file>...
 //   {"names": ["SunRoute Energy", "SR-1041", "Lekki", ...]}
 // Names/IDs from the brief's fact list are exempt from the sentence-case
 // rule (the checker strips allowlisted terms before the case check, so
-// "SR-1041 — Lekki Phase 1" no longer WARNs while any other Title Case
+// "SR-1041 - Lekki Phase 1" no longer WARNs while any other Title Case
 // in the same string still does). The allowlist is passed as an argument,
 // never hardcoded. Original live file:
 // ~/workspace/custom-skills/design-taste/scripts/copy-lint.mjs
@@ -23,7 +23,25 @@
 import { readFileSync, existsSync } from 'node:fs';
 
 const CHECKER = 'copy-lint';
-const HYPE = ['supercharge', 'seamless', 'unlock', 'magic', 'revolutionize', 'game-changing', 'elevate', 'reimagined', 'AI-powered']; // v2.0.0: Gemini additions (audit §8)
+const HYPE = ['supercharge', 'seamless', 'unlock', 'magic', 'revolutionize', 'revolutionise', 'game-changing', 'elevate', 'reimagined', 'AI-powered', 'AI-driven', 'AI-first', 'leading provider', 'transformative', 'top-tier', 'smoothest']; // v3.0.0: banned hero words from the copy system
+// Placeholder facts shipped as real are a hard line (truth). Patterns are
+// deliberately narrow: example domains, placeholder emails and helplines,
+// placeholder analytics IDs.
+const PLACEHOLDER_PATTERNS = [
+  { re: /\bexample\.(com|org|net)\b/i, label: 'placeholder domain' },
+  { re: /\b[\w.+-]+@example\.(com|org|net)\b/i, label: 'placeholder email' },
+  { re: /\b0800[\s-]?000[\s-]?0000\b|\b000[\s-]?000[\s-]?0000\b|\b123[\s-]?456[\s-]?7890\b/, label: 'placeholder helpline' },
+  { re: /\bG-X{4,}\b|\bUA-X{4,}\b|\bGTM-X{4,}\b|\bG-0{6,}\b/, label: 'placeholder analytics ID' },
+  { re: /\byour-domain\b|\bdomain\.com\b/i, label: 'placeholder domain' },
+];
+// Invented-proof markers: proof-shaped claims with no source in the page.
+// Candidates for human confirmation, reported at full strength.
+const INVENTED_PROOF_PATTERNS = [
+  { re: /\btrusted by [\d,]+\+?\b/i, label: 'trusted-by count' },
+  { re: /\b[\d,]+\+? (happy )?(customers|users|teams|clients|subscribers)\b/i, label: 'user count' },
+  { re: /\b5-star rated\b|\brated 4\.\d\b/i, label: 'rating claim' },
+  { re: /\b#1 (rated|choice|platform)\b/i, label: 'number one claim' },
+];
 const CLAIMS = [
   { re: /\bbest\b/i, label: 'best' },
   { re: /\bfastest\b/i, label: 'fastest' },
@@ -51,7 +69,7 @@ function add(level, rule, location, detail) {
   const key = level + '|' + rule + '|' + loc + '|' + d;
   if (seen.has(key)) return;
   seen.add(key);
-  findings.push({ level, rule, location: loc, detail: d });
+  findings.push({ level, rule, location: loc, detail: d, hard: level === 'FAIL' && /^(C-PLACEHOLDER|C-INVENTED|C-DASH)$/.test(rule) });
 }
 function decodeEntities(s) {
   return s
@@ -195,9 +213,9 @@ function caseNote(text) {
 }
 // Proper-noun allowlist (brief fact-list names/IDs): strip allowlisted
 // terms from a string before the sentence-case check, so a heading that
-// is only capitalised because it names "SunRoute Energy" or "SR-1041 —
+// is only capitalised because it names "SunRoute Energy" or "SR-1041 -
 // Lekki Phase 1" does not WARN. Any OTHER capitalised words in the same
-// string still trigger the check — the exemption is per-term, not
+// string still trigger the check - the exemption is per-term, not
 // per-string.
 let ALLOWLIST = [];
 function stripAllowlist(text) {
@@ -216,7 +234,7 @@ function main() {
   const json = args.includes('--json');
   // --allowlist <file>: {"names": [...]} (or a bare JSON array, or
   // {"allowlist": [...]}). A missing/unreadable file is CANNOT-CHECK,
-  // never a silent skip — the exemption must be explicit.
+  // never a silent skip - the exemption must be explicit.
   const ai = args.indexOf('--allowlist');
   if (ai !== -1) {
     const allowFile = args[ai + 1];
@@ -253,6 +271,29 @@ function main() {
       continue;
     }
     anyContent = true;
+    // v3.0.0 copy_scan contract, raw-file checks. The banned dash
+    // character is checked in shipping prose: script and style blocks
+    // and HTML comments are code, exempt. Test fixtures are exempt by
+    // scope (the scan names its surface); this checker measures the
+    // files it is given.
+    const prose = /\.html?$/i.test(file)
+      ? stripBlock(stripBlock(content, 'script'), 'style').replace(/<!--[\s\S]*?-->/g, ' ')
+      : content;
+    if (prose.includes('\u2014')) {
+      add('FAIL', 'C-DASH', file, 'banned dash character in shipping prose, code and fixture exemptions do not apply to this surface');
+    }
+    for (const pat of PLACEHOLDER_PATTERNS) {
+      const m = prose.match(pat.re);
+      if (m) add('FAIL', 'C-PLACEHOLDER', file, pat.label + ' "' + m[0] + '" shipped as real');
+    }
+    for (const pat of INVENTED_PROOF_PATTERNS) {
+      const m = prose.replace(/<[^>]*>/g, ' ').match(pat.re);
+      if (m) add('FAIL', 'C-INVENTED', file, 'invented-proof marker (' + pat.label + ') "' + m[0] + '" with no source on the page');
+    }
+    if (/\.html?$/i.test(file)) {
+      const h1s = (prose.match(/<h1[\s>]/gi) || []).length;
+      if (h1s > 1) add('FAIL', 'C-H1-COUNT', file, h1s + ' <h1> elements, one page, one h1');
+    }
     const strings = extractStrings(content, file);
     for (const s of strings) {
       const loc = `${file}:${s.tag}`;
@@ -290,7 +331,7 @@ function main() {
       if (CASE_TAGS.has(s.tag) && !s.attr) {
         const note = caseNote(stripAllowlist(text));
         if (note) {
-          add('WARN', 'C-CASE', loc, `"${text}" is not sentence case — confirm it is a proper noun, not a style error`);
+          add('WARN', 'C-CASE', loc, `"${text}" is not sentence case - confirm it is a proper noun, not a style error`);
         }
       }
     }
@@ -303,6 +344,8 @@ function main() {
     if (!has('C-GREETING')) add('PASS', 'C-GREETING', files[0], 'no greeting headlines');
     if (!has('C-PERIOD')) add('PASS', 'C-PERIOD', files[0], 'no trailing periods on short strings');
     if (!has('C-CASE')) add('PASS', 'C-CASE', files[0], 'sentence case throughout');
+    if (!has('C-PLACEHOLDER')) add('PASS', 'C-PLACEHOLDER', files[0], 'no placeholder domain, email, helpline or analytics ID');
+    if (!has('C-DASH')) add('PASS', 'C-DASH', files[0], 'banned dash character count zero on this surface');
   }
   finish(json);
 }

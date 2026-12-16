@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# duplicate-pack.sh — byte-compare vendored skill-pack copies (staged
+# duplicate-pack.sh - byte-compare vendored skill-pack copies (staged
 # enforcement pack, text-audit 2026-12-04, classification §0.5).
 # A vendored skills pack (26 .md files) can exist in several
 # repositories; a plugin mirror is a second copy of a skill. AGENTS.md says the mirror is
-# regenerated at build time, never hand-edited — this is the CI
+# regenerated at build time, never hand-edited - this is the CI
 # byte-compare that proves it.
 # Usage: duplicate-pack.sh <dir1> <dir2> [<dir3>...]
 #   Compares the file sets by relative path + SHA-256. Reports:
-#     IDENTICAL  — same relative path and same bytes in every dir
-#     DIFFER     — same path, different bytes
-#     ONLY-IN    — path present in some dirs but not others
+#     IDENTICAL  - same relative path and same bytes in every dir
+#     DIFFER     - same path, different bytes
+#     ONLY-IN    - path present in some dirs but not others
 # Exit 0 when every compared file is byte-identical in all dirs
 # (the copies are true duplicates); exit 1 when any file differs or
 # is missing from a dir; exit 2 on usage error.

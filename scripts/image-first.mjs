@@ -1,24 +1,24 @@
-// image-first.mjs — Gate 6: the image-first reference set is present,
+// image-first.mjs - Gate 6: the image-first reference set is present,
 // counted, capped and recorded. Judges presence, count, cap and
-// records — NOT visual fidelity. Fidelity stays judge-only (the visual
+// records - NOT visual fidelity. Fidelity stays judge-only (the visual
 // check looks; this checker counts).
 //
 // Input: one job directory holding the reference images plus the two
 // records, all at the top level of the directory:
-//   job.json      — {"sections": ["hero", "features", ...]} plus an
+//   job.json      - {"sections": ["hero", "features", ...]} plus an
 //                   optional "suppliedImages": true note (the user
 //                   supplied reference images that are not stored here).
-//   analysis.json — {"sections": {"hero": {"text", "type", "spacing",
+//   analysis.json - {"sections": {"hero": {"text", "type", "spacing",
 //                   "colour", "images": [{"file", "provenance"}]}, ...}}
 //                   ("color" is accepted as a spelling of "colour").
-//   <section>.png/.jpg/.webp — one reference image per planned section.
-//   detail images — extra images for a section whose text is too small
+//   <section>.png/.jpg/.webp - one reference image per planned section.
+//   detail images - extra images for a section whose text is too small
 //                   to read; they do not count as sections and never
 //                   stand in for a section image.
 // A section image is a file whose name (minus extension) equals the
 // section name, or starts with the section name followed by "-".
 // Provenance per image is one of "generated" (fresh), "supplied" (by
-// the user) or "detail"; anything else — including "crop"/"cropped" —
+// the user) or "detail"; anything else - including "crop"/"cropped" -
 // is never a valid provenance. A crop is never a substitute for a
 // fresh image.
 //
@@ -28,7 +28,7 @@
 //   records is not a job; a job.json with planned sections but zero
 //   images is a broken image-first job and FAILs IF-COUNT per section.
 //   A missing job.json means "not a job"; an unreadable one means
-//   "broken job" — the two are reported distinctly (see readJsonFile).
+//   "broken job" - the two are reported distinctly (see readJsonFile).
 // - Every candidate image is validated before it counts as coverage:
 //   it must exist, be a regular file, be non-empty, and carry PNG,
 //   JPEG or WebP magic bytes. A candidate failing validation counts
@@ -40,7 +40,7 @@
 //   satisfy a local "hero.png". ALL notes for a file are judged, not
 //   just the last: ANY "crop"/"cropped" value fails the file even
 //   alongside a "generated" note, and conflicting values for one file
-//   fail it. Identical repeats are tolerated — the record format lists
+//   fail it. Identical repeats are tolerated - the record format lists
 //   images both top-level and per-section, so the same note twice with
 //   the same value is one note, not a conflict.
 // - Each image file covers AT MOST ONE section. Exact-stem matches
@@ -54,7 +54,7 @@
 //   regardless.
 // - Analysis fields must be more than trivially non-empty: each of
 //   text, type, spacing and colour must hold at least MIN_FIELD_LEN
-//   (3) characters after trimming — a one-letter "a" is not an
+//   (3) characters after trimming - a one-letter "a" is not an
 //   extraction. Components and layout (part of the method's
 //   extraction list) are NOT machine-checked: the checker contract is
 //   the four fields, and judging components/layout stays judge-only.
@@ -80,28 +80,28 @@
 //   cannot inject forged lines into text-mode output.
 //
 // Rules:
-//   IF-COUNT    — one reference image per planned section (FAIL if a
+//   IF-COUNT    - one reference image per planned section (FAIL if a
 //                 section has none).
-//   IF-CAP      — section count <= 12 (FAIL above; detail images do
+//   IF-CAP      - section count <= 12 (FAIL above; detail images do
 //                 not count as sections).
-//   IF-ANALYSIS — an analysis record exists and lists, per section,
+//   IF-ANALYSIS - an analysis record exists and lists, per section,
 //                 extracted text, type, spacing and colour, each at
 //                 least MIN_FIELD_LEN characters (FAIL if missing or
 //                 trivial; CANNOT-CHECK if the record is unreadable;
 //                 FAIL for record entries outside job.json).
-//   IF-CROP     — the record states a provenance per image (FAIL on a
+//   IF-CROP     - the record states a provenance per image (FAIL on a
 //                 missing note, an empty note, a crop value anywhere
 //                 in the file's notes, conflicting notes, or a value
 //                 that is not generated / supplied / detail).
-//   IF-IMAGE    — a candidate image file that is missing, empty, not
+//   IF-IMAGE    - a candidate image file that is missing, empty, not
 //                 a regular file, or not PNG/JPEG/WebP by magic bytes
 //                 (FAIL; it counts as no image for its section).
-//   IF-SUPPLIED — the job's images were supplied by the user and are
+//   IF-SUPPLIED - the job's images were supplied by the user and are
 //                 not stored here, so per-section coverage cannot be
 //                 checked (CANNOT-CHECK; the gate excludes it from
-//                 the open list, like IF-EMPTY — the analysis record
+//                 the open list, like IF-EMPTY - the analysis record
 //                 is still judged and still blocks via IF-ANALYSIS).
-//   IF-EMPTY    — a job directory with neither job.json nor
+//   IF-EMPTY    - a job directory with neither job.json nor
 //                 analysis.json is CANNOT-CHECK (not an image-first
 //                 job), never PASS, and nothing further is judged.
 // Node stdlib only. Read-only: never writes to the files it checks.
@@ -138,11 +138,12 @@ function add(level, rule, location, detail) {
   // crowded out of the report by passes.
   if (level === 'PASS' && findings.length >= MAX_FINDINGS) return;
   seen.add(key);
-  findings.push({ level, rule, location: loc, detail: d });
+  findings.push({ level, rule, location: loc, detail: d, hard: level === 'FAIL' && /^(IF-CROP|IF-ANALYSIS)$/.test(rule) });
 }
 function computeResult() {
   if (findings.some(f => f.level === 'FAIL')) return 'FAIL';
   if (findings.some(f => f.level === 'CANNOT-CHECK')) return 'CANNOT-CHECK';
+  if (findings.length > 0 && findings.every(f => f.level === 'NOT-APPLICABLE')) return 'NOT-APPLICABLE';
   return 'PASS';
 }
 function emit(json) {
@@ -278,7 +279,7 @@ function recordMap(analysis) {
 }
 function collectNotes(analysis) {
   // Provenance notes, ALL of them, keyed on the EXACT filename as
-  // written in the record — never on the basename. Returns
+  // written in the record - never on the basename. Returns
   // Map<exact filename, string[]> in record order.
   const notes = new Map();
   const collect = (list) => {
@@ -308,10 +309,10 @@ function provenanceProblem(vals) {
   // the file, even alongside a generated note; conflicting values fail
   // it; identical repeats are one note, not a conflict.
   const lowered = vals.map((v) => String(v).toLowerCase());
-  if (lowered.some((v) => v === '')) return 'provenance note is empty — state generated, supplied or detail';
-  if (lowered.some((v) => CROP_VALUES.has(v))) return 'provenance includes a crop — a crop is never a valid provenance, even alongside a generated note';
+  if (lowered.some((v) => v === '')) return 'provenance note is empty - state generated, supplied or detail';
+  if (lowered.some((v) => CROP_VALUES.has(v))) return 'provenance includes a crop - a crop is never a valid provenance, even alongside a generated note';
   if (new Set(lowered).size > 1) return 'conflicting provenance notes: ' + [...new Set(vals)].join(', ');
-  if (!PROVENANCE_VALUES.has(lowered[0])) return "provenance '" + vals[0] + "' is not generated, supplied or detail — a crop is never a valid provenance";
+  if (!PROVENANCE_VALUES.has(lowered[0])) return "provenance '" + vals[0] + "' is not generated, supplied or detail - a crop is never a valid provenance";
   return null;
 }
 function isDetailImage(file, notes) {
@@ -349,12 +350,12 @@ function main() {
     else positionals.push(a);
   }
   if (badFlag !== null) {
-    add('CANNOT-CHECK', 'IF-EMPTY', '-', 'unknown flag: ' + badFlag + ' — usage: image-first.mjs [--json] <job-dir>');
+    add('CANNOT-CHECK', 'IF-EMPTY', '-', 'unknown flag: ' + badFlag + ' - usage: image-first.mjs [--json] <job-dir>');
     emit(json);
     return;
   }
   if (positionals.length > 1) {
-    add('CANNOT-CHECK', 'IF-EMPTY', '-', 'more than one job directory given — usage: image-first.mjs [--json] <job-dir>');
+    add('CANNOT-CHECK', 'IF-EMPTY', '-', 'more than one job directory given - usage: image-first.mjs [--json] <job-dir>');
     emit(json);
     return;
   }
@@ -397,16 +398,16 @@ function main() {
   const analysis = analysisRead.status === 'ok' ? analysisRead.value : null;
 
   // IF-EMPTY: "not an image-first job" = NEITHER record exists. Only
-  // then is nothing further judged, and only IF-EMPTY is emitted —
+  // then is nothing further judged, and only IF-EMPTY is emitted -
   // regardless of any images present. A record that exists but is
   // unreadable is a broken job, not an empty one, so it proceeds.
   if (jobRead.status === 'missing' && analysisRead.status === 'missing') {
-    add('CANNOT-CHECK', 'IF-EMPTY', dir, 'no job.json and no analysis.json — not an image-first job');
+    add('NOT-APPLICABLE', 'IF-EMPTY', dir, 'no job.json and no analysis.json, image-first route not declared, nothing for this checker to measure');
     emit(json);
     return;
   }
   if (dirRead.truncated) {
-    add('CANNOT-CHECK', 'IF-COUNT', dir, 'directory has more than ' + MAX_DIR_ENTRIES + ' entries — only the first ' + MAX_DIR_ENTRIES + ' were read');
+    add('CANNOT-CHECK', 'IF-COUNT', dir, 'directory has more than ' + MAX_DIR_ENTRIES + ' entries - only the first ' + MAX_DIR_ENTRIES + ' were read');
   }
 
   // IF-IMAGE: validate every candidate image before it can count as
@@ -428,20 +429,20 @@ function main() {
   // IF-CAP: the section cap, on the deduped planned sections.
   // Detail images never count as sections.
   if (sections && sections.length > MAX_SECTIONS) {
-    add('FAIL', 'IF-CAP', dir, sections.length + ' planned sections — cap is ' + MAX_SECTIONS + ' (one image per section, max 12)');
+    add('FAIL', 'IF-CAP', dir, sections.length + ' planned sections - cap is ' + MAX_SECTIONS + ' (one image per section, max 12)');
   }
 
   // IF-COUNT: one reference image per planned section. Each file
   // covers at most one section (see sectionImageFor).
   if (!sections) {
     const why = jobRead.status === 'missing'
-      ? 'job.json missing — planned sections unknown'
+      ? 'job.json missing - planned sections unknown'
       : jobRead.status === 'unreadable'
-        ? 'job.json unreadable: ' + (jobRead.error || 'unknown error') + ' — planned sections unknown'
-        : 'job.json lists no sections — planned sections unknown';
+        ? 'job.json unreadable: ' + (jobRead.error || 'unknown error') + ' - planned sections unknown'
+        : 'job.json lists no sections - planned sections unknown';
     add('CANNOT-CHECK', 'IF-COUNT', dir, why);
   } else if (suppliedNote && validImages.length === 0) {
-    add('CANNOT-CHECK', 'IF-SUPPLIED', dir, 'reference images were supplied by the user and are not stored in the job directory — per-section coverage cannot be checked');
+    add('CANNOT-CHECK', 'IF-SUPPLIED', dir, 'reference images were supplied by the user and are not stored in the job directory - per-section coverage cannot be checked');
   } else {
     const used = new Set();
     for (const slug of sections) {
@@ -459,7 +460,7 @@ function main() {
   // The sections to judge are the planned ones when known, otherwise
   // every section the record itself lists.
   if (analysisRead.status === 'missing') {
-    add('FAIL', 'IF-ANALYSIS', analysisPath, 'analysis.json missing — no extracted design system on record');
+    add('FAIL', 'IF-ANALYSIS', analysisPath, 'analysis.json missing - no extracted design system on record');
   } else if (analysisRead.status === 'unreadable') {
     add('CANNOT-CHECK', 'IF-ANALYSIS', analysisPath, 'analysis.json is unreadable: ' + analysisRead.error);
   } else if (!record) {
@@ -489,20 +490,20 @@ function main() {
         add('PASS', 'IF-ANALYSIS', slug, 'analysis for section ' + slug + ' lists text, type, spacing and colour');
       }
     }
-    // Extra record entries — sections the record lists that job.json
-    // does not plan — are judged, not ignored.
+    // Extra record entries - sections the record lists that job.json
+    // does not plan - are judged, not ignored.
     if (sections) {
       const planned = new Set(sections);
       for (const key of [...record.keys()].sort()) {
         if (!planned.has(key)) {
-          add('FAIL', 'IF-ANALYSIS', key, 'analysis lists section ' + key + ', which is not in job.json — extra sections are not judged as planned work');
+          add('FAIL', 'IF-ANALYSIS', key, 'analysis lists section ' + key + ', which is not in job.json - extra sections are not judged as planned work');
         }
       }
     }
   }
 
   // IF-CROP: a provenance note per image. Skipped when the analysis
-  // record itself is missing or unreadable — IF-ANALYSIS already
+  // record itself is missing or unreadable - IF-ANALYSIS already
   // reports that. Only valid images are judged here; an invalid file
   // is IF-IMAGE's finding, not a second IF-CROP one. A crop is never
   // a valid provenance, even alongside a generated note.
@@ -510,7 +511,7 @@ function main() {
     for (const file of validImages) {
       const vals = notes.get(file);
       if (!vals || vals.length === 0) {
-        add('FAIL', 'IF-CROP', join(dir, file), 'no provenance note for ' + file + ' — state generated, supplied or detail');
+        add('FAIL', 'IF-CROP', join(dir, file), 'no provenance note for ' + file + ' - state generated, supplied or detail');
         continue;
       }
       const problem = provenanceProblem(vals);

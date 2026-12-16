@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// a11y.mjs — Accessibility basics checker (cross-gate), v2.0.0.
+// a11y.mjs - Accessibility basics checker (cross-gate), v2.0.0.
 // Ported from TasteSkill's consistency basics (a11y-name, img-alt,
 // field-label, heading-order, tabindex, skip-link, focus-ring,
 // menu-toggle) and fixing-accessibility's 9 categories, in the
@@ -16,7 +16,7 @@
 //   A-H1-COUNT     (WARN) more than one <h1>
 // Focus/dialog behaviour (focus trap, Escape closes, initial focus,
 // visible focus ring) and announcements (aria-live) are NOT statically
-// checkable from markup alone — they are judge-only and belong in the
+// checkable from markup alone - they are judge-only and belong in the
 // human visual + keyboard pass, not here.
 // Exit: 0 PASS, 1 FAIL, 2 CANNOT-CHECK. Node stdlib only. Read-only.
 import { readFileSync, existsSync } from 'node:fs';
@@ -29,7 +29,7 @@ function add(level, rule, location, detail) {
   const key = level + '|' + rule + '|' + location + '|' + d;
   if (seen.has(key)) return;
   seen.add(key);
-  findings.push({ level, rule, location, detail: d });
+  findings.push({ level, rule, location, detail: d, hard: level === 'FAIL' });
 }
 function computeResult() {
   if (findings.some((f) => f.level === 'FAIL')) return 'FAIL';
@@ -115,20 +115,39 @@ function checkA11y(html, file) {
     if (/^h[1-6]$/.test(el.tag)) {
       const level = parseInt(el.tag[1], 10);
       if (level === 1) h1Count++;
-      if (prevLevel > 0 && level > prevLevel + 1) add('FAIL', 'A-HEADING-ORDER', loc(el), 'heading jumps from h' + prevLevel + ' to h' + level + ' — levels never skip');
+      if (prevLevel > 0 && level > prevLevel + 1) add('FAIL', 'A-HEADING-ORDER', loc(el), 'heading jumps from h' + prevLevel + ' to h' + level + ' - levels never skip');
       prevLevel = level;
     }
     if (el.tag === 'a') {
       const text = (el.text || '').trim().toLowerCase();
-      if (/^(click here|learn more|read more|more)$/.test(text)) add('FAIL', 'A-LINK-TEXT', loc(el), 'link text "' + el.text + '" names nothing — links name their destination');
+      if (/^(click here|learn more|read more|more)$/.test(text)) add('FAIL', 'A-LINK-TEXT', loc(el), 'link text "' + el.text + '" names nothing - links name their destination');
     }
     if ('tabindex' in a) {
       const v = parseInt(a.tabindex, 10);
-      if (Number.isFinite(v) && v > 0) add('FAIL', 'A-TABINDEX', loc(el), 'tabindex="' + a.tabindex + '" — no tabindex above 0; use the natural order');
+      if (Number.isFinite(v) && v > 0) add('FAIL', 'A-TABINDEX', loc(el), 'tabindex="' + a.tabindex + '" - no tabindex above 0; use the natural order');
     }
   }
-  if (!hasSkip) add('WARN', 'A-SKIP', file, 'no skip link to #main / #content — keyboard users start at the top of every page');
-  if (h1Count > 1) add('WARN', 'A-H1-COUNT', file, h1Count + ' <h1> elements — one page, one h1');
+  if (!hasSkip) add('WARN', 'A-SKIP', file, 'no skip link to #main / #content, keyboard users start at the top of every page');
+  // v3.0.0 additions: focus-visible static signal, duplicated marquee
+  // track hidden from assistive tech, pause control where moving
+  // content is declared.
+  const hasInteractive = els.some((e) => ['a', 'button', 'input', 'select', 'textarea'].includes(e.tag));
+  if (hasInteractive && !/:focus(-visible)?\b/.test(html)) {
+    add('WARN', 'A-FOCUS-VISIBLE', file, 'no :focus or :focus-visible style signal found, visible focus not proven from markup alone');
+  }
+  const marqueeTracks = els.filter((e) => /marquee|ticker/.test((e.attrs.class || '') + ' ' + (e.attrs.id || '')));
+  const moving = marqueeTracks.length > 0;
+  if (moving) {
+    const dupVisible = marqueeTracks.filter((e) => /track/.test(e.attrs.class || '') && e.attrs['aria-hidden'] !== 'true');
+    if (dupVisible.length > 1) {
+      add('FAIL', 'A-MARQUEE-DUP', file, dupVisible.length + ' marquee tracks visible to assistive tech, the duplicated track must be aria-hidden');
+    }
+    const hasPause = els.some((e) => e.tag === 'button' && /pause/i.test((e.text || '') + ' ' + (e.attrs['aria-label'] || '')));
+    if (!hasPause) {
+      add('FAIL', 'A-PAUSE', file, 'moving content declared with no pause control, moving content needs a pause mechanism');
+    }
+  }
+  if (h1Count > 1) add('FAIL', 'A-H1-COUNT', file, h1Count + ' <h1> elements, one page, one h1'); // v3.0.0: WARN to FAIL, disclosure and waiver are the only way past
   if (!findings.some((f) => f.level === 'FAIL')) {
     // A clean pass line only when nothing failed on this file.
     add('PASS', 'A-BASICS', file, 'accessible names, labels, heading order, lang, tabindex checked');

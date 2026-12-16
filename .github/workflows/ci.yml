@@ -1,0 +1,28 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Link runner Chrome where the browser checkers look
+        run: |
+          chrome="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$chrome"
+          mkdir -p "$HOME/.cache/ms-playwright/chromium-1255/chrome-linux64"
+          ln -s "$chrome" "$HOME/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome"
+          "$chrome" --version
+      - name: Test suite
+        run: node tests/run.mjs
+      - name: CI checks
+        run: bash ci/ci-checks.sh .
+      - name: Extractor self-check
+        run: python3 scripts/design_signal_extract.py --self-check

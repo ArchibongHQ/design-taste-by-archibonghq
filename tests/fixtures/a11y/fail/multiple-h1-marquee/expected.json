@@ -1,0 +1,10 @@
+{
+  "exit": 1,
+  "contains": [
+    "CHECK a11y",
+    "RESULT: FAIL",
+    "FAIL A-H1-COUNT",
+    "A-MARQUEE-DUP",
+    "A-PAUSE"
+  ]
+}

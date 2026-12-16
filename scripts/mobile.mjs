@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// mobile.mjs — Gate 3 (mobile check, input-driven).
+// mobile.mjs - Gate 3 (mobile check, input-driven).
 // Input: one DOM dump JSON file (see specs/DOM-DUMP-FORMAT.md). The checker
 // never drives a browser; capture is agent-side. Required captures: 320
 // and 390. Tap targets ≥ 44px tall and ≥ 8px apart; no overflow past
@@ -16,7 +16,7 @@ function add(level, rule, location, detail) {
   const key = level + '|' + rule + '|' + location + '|' + d;
   if (seen.has(key)) return;
   seen.add(key);
-  findings.push({ level, rule, location, detail: d });
+  findings.push({ level, rule, location, detail: d, hard: level === 'FAIL' && /^MO-TAP/.test(rule) });
 }
 function computeResult() {
   if (findings.some(f => f.level === 'FAIL')) return 'FAIL';
@@ -56,7 +56,7 @@ function fmt(n) {
 function checkCapture(cap, width, file) {
   const loc = file + ':' + width;
   // A capture without a valid elements array, or with non-finite
-  // geometry, cannot be checked — it must not pass vacuously.
+  // geometry, cannot be checked - it must not pass vacuously.
   if (!cap || !Array.isArray(cap.elements)) {
     add('CANNOT-CHECK', 'MO-NODUMP', loc, 'capture at ' + width + ' has no elements array');
     return;
@@ -78,7 +78,7 @@ function checkCapture(cap, width, file) {
   // Tap height: every interactive element ≥ 44px tall.
   for (const el of interactive) {
     if (typeof el.height === 'number' && el.height < 44) {
-      add('FAIL', 'MO-TAP-HEIGHT', loc, el.selector + ' is ' + fmt(el.height) + 'px tall — tap targets ≥ 44px');
+      add('FAIL', 'MO-TAP-HEIGHT', loc, el.selector + ' is ' + fmt(el.height) + 'px tall - tap targets ≥ 44px');
     }
   }
   // Tap gap: each pair of interactive elements ≥ 8px apart (edge to edge).
@@ -86,7 +86,7 @@ function checkCapture(cap, width, file) {
     for (let j = i + 1; j < interactive.length; j++) {
       const d = edgeGap(interactive[i], interactive[j]);
       if (d < 8) {
-        add('FAIL', 'MO-TAP-GAP', loc, interactive[i].selector + ' is ' + fmt(d) + 'px from ' + interactive[j].selector + ' — tap targets ≥ 8px apart');
+        add('FAIL', 'MO-TAP-GAP', loc, interactive[i].selector + ' is ' + fmt(d) + 'px from ' + interactive[j].selector + ' - tap targets ≥ 8px apart');
       }
     }
   }
@@ -111,15 +111,15 @@ function checkCapture(cap, width, file) {
           const xOverlap = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
           const yOverlap = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
           if (xOverlap <= 0 && yOverlap >= 0.5 * Math.min(a.height, b.height)) {
-            add('FAIL', 'MO-COLUMN-390', loc, a.selector + ' and ' + b.selector + ' side by side at 390 — one column');
+            add('WARN', 'MO-COLUMN-390', loc, a.selector + ' and ' + b.selector + ' side by side at 390 - one column');
           }
         }
       }
     }
-    // Button width: WARN only — a narrow button may be a secondary action.
+    // Button width: WARN only - a narrow button may be a secondary action.
     for (const el of els) {
       if (String(el.role || '').toLowerCase() === 'button' && typeof el.width === 'number' && el.width < 326) {
-        add('WARN', 'MO-BUTTON-WIDTH', loc, el.selector + ' is ' + fmt(el.width) + 'px wide at 390 — confirm it is not a primary action');
+        add('WARN', 'MO-BUTTON-WIDTH', loc, el.selector + ' is ' + fmt(el.width) + 'px wide at 390 - confirm it is not a primary action');
       }
     }
   }

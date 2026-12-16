@@ -1,0 +1,15 @@
+{
+  "exit": 0,
+  "argv": [
+    "--owner-calm",
+    "style.css"
+  ],
+  "contains": [
+    "CHECK motion",
+    "RESULT: PASS",
+    "ALLOWED M-MOTION-RICH"
+  ],
+  "not_contains": [
+    "FAIL "
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "exit": 2,
+  "contains": [
+    "CHECK persuade",
+    "RESULT: CANNOT-CHECK",
+    "P-NOFILE"
+  ],
+  "argv": []
+}

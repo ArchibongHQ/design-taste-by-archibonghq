@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// visual.mjs — Gate 6 harness (screenshots exist, right sizes; the looking
+// visual.mjs - Gate 6 harness (screenshots exist, right sizes; the looking
 // stays human).
 // Input: one screenshot directory, or the screenshot files themselves.
 // Screenshots must exist at 1440 / 1024 / 768 / 390 (any prefix with a
 // width suffix, e.g. home-1440.png). Pixel width is parsed from the PNG
-// IHDR chunk with stdlib only — no image library. Heights are reported,
+// IHDR chunk with stdlib only - no image library. Heights are reported,
 // never judged. A non-PNG file where a screenshot is expected is a
 // CANNOT-CHECK. The actual looking stays human: each present,
 // correctly-sized shot gets a V-REVIEW checklist line for the reviewer.
@@ -13,7 +13,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, basename, dirname } from 'node:path';
 
 const CHECKER = 'visual';
-const WIDTHS = [1440, 1024, 768, 390];
+const WIDTHS = [1440, 1024, 768, 390, 320]; // v3.0.0: 320 is a hard-line width and needs a screenshot
 const findings = [];
 const seen = new Set();
 function add(level, rule, location, detail) {
@@ -118,7 +118,7 @@ function main() {
         continue;
       }
       if (size.width !== w) {
-        add('FAIL', 'V-WIDTH', file, file + ' is ' + size.width + 'px wide — expected ' + w + 'px');
+        add('FAIL', 'V-WIDTH', file, file + ' is ' + size.width + 'px wide - expected ' + w + 'px');
         continue;
       }
       add('PASS', 'V-DIM', file, size.width + 'x' + size.height);

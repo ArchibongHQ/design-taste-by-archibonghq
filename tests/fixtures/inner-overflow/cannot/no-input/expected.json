@@ -1,0 +1,9 @@
+{
+  "exit": 2,
+  "contains": [
+    "CHECK inner-overflow",
+    "RESULT: CANNOT-CHECK",
+    "O-NOFILE"
+  ],
+  "argv": []
+}

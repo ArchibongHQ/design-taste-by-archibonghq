@@ -1,0 +1,17 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK motion",
+    "RESULT: PASS",
+    "M-LOOPS"
+  ],
+  "not_contains": [
+    "M-LOOP-BUDGET",
+    "FAIL "
+  ],
+  "argv": [
+    "--loop-budget",
+    "3",
+    "style.css"
+  ]
+}

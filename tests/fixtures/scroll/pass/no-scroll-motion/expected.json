@@ -1,0 +1,12 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK scroll",
+    "RESULT: NOT-APPLICABLE",
+    "NOT-APPLICABLE SC-NOT-APPLICABLE"
+  ],
+  "not_contains": [
+    "FAIL "
+  ],
+  "json": true
+}

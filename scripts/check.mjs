@@ -1,4 +1,4 @@
-// check.mjs — Thin wrapper: runs gate.mjs with the same arguments and
+// check.mjs - Thin wrapper: runs gate.mjs with the same arguments and
 // relays its output and exit code unchanged. No logic of its own.
 // Node stdlib only. Read-only: never writes to the target or the files
 // it checks.
@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 const gatePath = join(dirname(fileURLToPath(import.meta.url)), 'gate.mjs');
 const args = process.argv.slice(2);
 // The gate now runs browser-based checkers (rows, inner-overflow via
-// headless Chrome), so the whole-gate timeout is 180s, not 30s.
-const SPAWN_TIMEOUT_MS = 180000;
+// headless Chrome), so the whole-gate timeout is generous, not 30s.
+const SPAWN_TIMEOUT_MS = 360000; // 16 checkers, browser ones bounded per checker in gate.mjs
 const SPAWN_MAX_BUFFER = 8 * 1024 * 1024;
 
 let run;

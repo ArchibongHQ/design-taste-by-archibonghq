@@ -1,7 +1,7 @@
 {
   "exit": 1,
   "contains": [
-    "GATE: OPEN",
+    "GATE: HARD-LINE-OPEN",
     "C-RATIO"
   ]
 }

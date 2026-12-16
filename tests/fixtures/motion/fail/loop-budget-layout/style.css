@@ -1,0 +1,5 @@
+.a-loop { animation: drift 3s linear infinite; }
+.b-loop { animation: drift 3s linear infinite; }
+.c-loop { animation: slide 3s linear infinite; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(8px); } }
+@keyframes slide { from { left: 0; } to { left: 40px; } }

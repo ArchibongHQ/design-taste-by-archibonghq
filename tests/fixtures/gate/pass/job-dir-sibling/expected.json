@@ -5,7 +5,7 @@
     "sibling-job"
   ],
   "contains": [
-    "GATE: PASS",
+    "GATE: CLEAN",
     "CHECKER slop PASS",
     "CHECKER image-first PASS"
   ],

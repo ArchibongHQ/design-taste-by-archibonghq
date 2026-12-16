@@ -2,7 +2,11 @@
   "waivers": [
     {
       "rule": "C-HYPE",
-      "reason": "No hype in this target; the waiver is a no-op."
+      "reason": "No hype in this target; the waiver is a no-op.",
+      "checker": "copy-lint",
+      "decider": "owner",
+      "date": "2026-12-16",
+      "closes": "the wording or capture is replaced and the checker passes"
     }
   ]
 }

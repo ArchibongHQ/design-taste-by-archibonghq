@@ -1,0 +1,12 @@
+{
+  "exit": 0,
+  "contains": [
+    "CHECK scroll",
+    "RESULT: PASS",
+    "SC-PEAK",
+    "SC-THEME"
+  ],
+  "not_contains": [
+    "FAIL "
+  ]
+}
