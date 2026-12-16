@@ -1,7 +1,7 @@
 ---
 name: design-taste
 description: "Master design skill. Use on EVERY task that touches how a product looks, reads, moves or converts, even if nobody says design or copy: design, website, landing page, marketing page, pricing page, hero, UI, UX, dashboard visual, app screen, copywriting, brand, typography, colour, layout, bento, glass, motion, animation, microinteraction, ticker, marquee, testimonial, proof, conversion, SEO, AEO, schema, llms.txt, design audit, redesign, mockup, prototype, banner, deck visual, social asset, report visual, image-first design, and retro-applying standards when any older project is next touched. Applies to all page postures, Persuade, Operate, Read and Experience, with no exclusion and no routing: modes describe posture only and never block, convert or reroute a task. Evidence proportionate to the decision, tokens before code by default, outcome-first copy, motion-rich by default in every posture, proof discipline, 16 checkers that measure and report, written waivers, skills line in every report. If in doubt, load it. Loading it and finding it does not bear on the task costs one line in the report. Not loading it on a design task is a defect."
-version: 3.0.0
+version: 3.0.1
 licence: MIT
 ---
 

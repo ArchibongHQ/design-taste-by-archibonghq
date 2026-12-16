@@ -319,6 +319,11 @@ function main() {
   const state = { passed: 0, failed: 0, failures: [] };
   let skipped = 0;
 
+  // Unit test: Chrome resolution order (issue #13). Counted like a case.
+  const unit = spawnSync(process.execPath, [join(ROOT, 'tests', 'chrome-resolution.mjs')], { encoding: 'utf8' });
+  if (unit.status === 0) { console.log('PASS chrome-resolution/unit'); state.passed++; }
+  else { console.log('FAIL chrome-resolution/unit'); state.failed++; state.failures.push('chrome-resolution/unit'); }
+
   const checkerNames = readdirSync(FIXTURES, { withFileTypes: true })
     .filter((e) => e.isDirectory())
     .map((e) => e.name)

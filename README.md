@@ -9,7 +9,7 @@
 Research-first in that pitch means evidence proportionate to the decision, recorded per job. It is not a mandatory research step before work may start. See [Core Concepts](#core-concepts).
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Release: v3.0.0](https://img.shields.io/badge/release-v3.0.0-green.svg)](#download)
+[![Release: v3.0.1](https://img.shields.io/badge/release-v3.0.1-green.svg)](#download)
 [![Status: active](https://img.shields.io/badge/status-active-brightgreen.svg)](#status)
 [![Agent skill](https://img.shields.io/badge/agent-skill-blue.svg)](#agent-skill--mcp)
 
@@ -17,15 +17,15 @@ Research-first in that pitch means evidence proportionate to the decision, recor
 
 </div>
 
-**Status:** version 3.0.0, active. A skill package (Markdown rules plus Node checkers), not a hosted service. Last verified: 16 Dec 2026, against the built v3.0.0 package (full fixture suite, repository checks, frontmatter check and extractor self-check; see [Development Commands](#development-commands)).
+**Status:** version 3.0.1, active. A skill package (Markdown rules plus Node checkers), not a hosted service. Last verified: 16 Dec 2026, against the built v3.0.1 package (full fixture suite, repository checks, frontmatter check and extractor self-check; see [Development Commands](#development-commands)).
 
 | Surface | State | Notes |
 |---|---|---|
-| Skill (`SKILL.md`) | Version 3.0.0 | Modes describe posture only. No mode blocks, excludes, converts or reroutes a task. |
-| References (`references/`) | Version 3.0.0 | 20 numbered reference files (`01` to `20`) plus `provenance.md`. Read by task type, not all at once. |
+| Skill (`SKILL.md`) | Version 3.0.1 | Modes describe posture only. No mode blocks, excludes, converts or reroutes a task. |
+| References (`references/`) | Version 3.0.1 | 20 numbered reference files (`01` to `20`) plus `provenance.md`. Read by task type, not all at once. |
 | Checkers (`scripts/`) | 16 checkers, one gate command | Checkers measure and report. They never edit the page they check. |
 | Tests (`tests/`) | 200 fixture cases | Full suite run 16 Dec 2026: 200 of 200 passed, 0 failed, 0 skipped. See [Development Commands](#development-commands). |
-| Release asset | `design-taste-v3.0.0.zip` | Published on the v3.0.0 release page named in [Download](#download). No size or hash is stated here, so nothing in this file can go stale against the asset. |
+| Release asset | `design-taste-v3.0.1.zip` | Published on the v3.0.1 release page named in [Download](#download). No size or hash is stated here, so nothing in this file can go stale against the asset. |
 | Licence | MIT | Full text in [Licence](#licence) and in [`LICENSE`](LICENSE). |
 
 **Try it:**
@@ -65,7 +65,7 @@ No account, API key or paid service is needed to run the checkers. The checkers 
 
 ## Status
 
-Last verified: 16 Dec 2026, against the built v3.0.0 package (full fixture suite, repository checks, frontmatter check and extractor self-check; see [Development Commands](#development-commands)).
+Last verified: 16 Dec 2026, against the built v3.0.1 package (full fixture suite, repository checks, frontmatter check and extractor self-check; see [Development Commands](#development-commands)).
 
 Version 3.0.0 is the rebuild that removes decision routing from the skill. Earlier versions let the page mode decide which moves were allowed, sent briefs back when a required line was missing, made research mandatory before any work, limited the image-first route by mode, and let the gate stop delivery. Version 3.0.0 removes all of that. Modes now describe posture only, research is proportionate to the decision, the image-first route is available in every posture, and checkers report findings in the open while the delivery decision stays with the owner. Hard lines for truth, accessibility and safety stay hard, and are named in [Core Concepts](#core-concepts).
 
@@ -347,17 +347,18 @@ Proven on the built v3.0.0 package, 16 Dec 2026: the full fixture suite passed 2
 
 Download the skill package from the GitHub Release, then install from the downloaded asset so what you run is what was published.
 
-The v3.0.0 package is the asset named `design-taste-v3.0.0.zip` on the v3.0.0 release page: https://github.com/ArchibongHQ/design-taste-by-archibonghq/releases/tag/v3.0.0
+The v3.0.1 package is the asset named `design-taste-v3.0.1.zip` on the v3.0.1 release page: https://github.com/ArchibongHQ/design-taste-by-archibonghq/releases/tag/v3.0.1
 
 If that release page is not live yet, the source is available by cloning the repository as shown in [Quick Start](#quick-start), and earlier releases are on the repository Releases page. No asset size or hash is stated in this file, so nothing here can go stale against the published asset; check the asset name on the release page before installing.
 
-Install from the download: unzip the asset, then point your agent at the `SKILL.md` inside it, or copy the folder into the skills directory your agent loads from. Verify the version reads 3.0.0 in `skill.yaml` before first use.
+Install from the download: unzip the asset, then point your agent at the `SKILL.md` inside it, or copy the folder into the skills directory your agent loads from. Verify the version reads 3.0.1 in `skill.yaml` before first use.
 
 ## Release Builds
 
 | Version | State | Asset |
 |---|---|---|
-| 3.0.0 | Current version, verified 16 Dec 2026 (see [Development Commands](#development-commands)) | `design-taste-v3.0.0.zip`, attached to the [v3.0.0 release](https://github.com/ArchibongHQ/design-taste-by-archibonghq/releases/tag/v3.0.0) |
+| 3.0.1 | Current version, verified 16 Dec 2026 (see [Development Commands](#development-commands)) | `design-taste-v3.0.1.zip`, attached to the [v3.0.1 release](https://github.com/ArchibongHQ/design-taste-by-archibonghq/releases/tag/v3.0.1) |
+| 3.0.0 | Earlier release | Skill zip attached to that release on the repository Releases page. |
 | 2.1.1 | Earlier release | Skill zip attached to that release on the repository Releases page. |
 
 Releases are published on the repository Releases page with the skill zip attached as a downloadable asset. The asset is attached to the Release itself, never left as a build artefact alone, because build artefacts expire and need a login. Release notes name what changed and point at this README. For v3.0.0 that means: routing removed, modes descriptive only, blockers removed, checker changes named, and this README updated.
