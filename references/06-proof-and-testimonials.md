@@ -1,0 +1,9 @@
+# 06 Proof and testimonials
+
+Proof near claim, dated, sourced, with losses or limits shown where the record has them. A record that only shows wins reads as a promise. Counters beside a headline only when reconciled and verified; sector sums must add up before any counter prints.
+
+Testimonials: build feature-tied slots and angles, one benefit example per feature. Fill a slot only from a permission log: who said it, when, where it may appear, approved name or handle, city if approved, tier or role, exact approved wording. Empty slots do not render. A short true row beats a long invented row. The measured record sits beside voices either way. Heading honesty: what subscribers say, in their own words, only where words are real and permissioned. Ordered final-state form is the recorded exception path, applied exactly as ordered, with internal stage reporting kept honest.
+
+Never publish invented users, random winning cards or unlabelled placeholder testimonials as proof outside a recorded ordered form. Logo rows are never sole proof; pair with outcome, case snippet or route label and count rule. Case snippet unit: client, system claim, category in one block. No repeated testimonials in both halves of a page. Before and after slider on a native range input is a strong proof pattern: keyboard support built in, example content labelled in internal notes, no fake loadable artefact presented as real.
+
+Imagery honesty: honest product representation, consistent ground, crop and light, edited photos labelled in previews, people and outcome imagery labelled illustrative where required, never present an edit as unedited proof. Real product UI and real photographs over decoration. Photos are sourced, credited and placed with provenance. Differentiation comes from visible reasoning and a proof surface competitors cannot copy: a dated record, a worked example, a transparent method, a real workflow shown end to end.

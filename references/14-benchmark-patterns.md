@@ -1,0 +1,7 @@
+# 14 Benchmark patterns
+
+Benchmark: 200 homepages attempted, 186 extracted, 14 failed. Never say 200 audited. Signals: H1 in static HTML 159 of 186, short H1 133 of 159, plain or proof hero 143 of 186, proof-first 72 of 186, just-say-what-it-does 71 of 186, schema 125 of 186, llms.txt 77 of 186, Next.js signal 72 of 186, Tailwind signal 140 of 186. Limits in `references/01-evidence-and-counts.md` apply wherever these patterns are quoted. Radius and shadow were not extracted, so token fingerprints from the benchmark do not cover them. Font detection is a lower bound. Dark or light is a signal only.
+
+Patterns the signals support: a short H1 in raw HTML naming the category and outcome; a plain or proof hero over a feature-led hero; proof beside the claim; schema and llms.txt as housekeeping with true facts; chosen type voices over framework defaults. Copy registers are chosen per audience with a device budget. Section recipes (nav, hero, proof, features, price, FAQ, close, footer) are patterns rebuilt original, never copied layout. One effect and dealt moments inside a cost budget. Finish check before delivery: cold reader states product, audience and outcome after a five-second scan of the first viewport.
+
+The seeded research corpus from earlier versions is retired as stale. Research is proportionate to the decision and recorded per job with verbatim URLs and one line per transfer. Starting points: motionsites.ai, publikphigor.com/gift with all links probed, Dribbble, Behance, Awwwards, Mobbin. Blocked sources are recorded, never guessed.

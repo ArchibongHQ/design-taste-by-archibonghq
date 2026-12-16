@@ -1,0 +1,7 @@
+# 13 Trend risk register
+
+A trend claim needs a source, a risk level and a budget before it changes a build. Risk levels: apply confidently, apply carefully, apply sparingly. Every trend row carries evidence, fact-check verdict, recommendation, risk level and performance plus accessibility budget.
+
+Known verdicts carried into v3: scroll-driven CSS animation is true with a static fallback. A free animation library being free does not mean needed; do not spend runtime bytes on what CSS does. llms.txt citation lift is not proven. Schema as an AI trick is not proven. A named hero rewrite doubling click-through is not proven in the source checked; do not quote it as evidence. Custom cursors: fading trend, accessibility cost, default skip. Neo-brutalism and extreme minimalism only with explicit brand fit. Spectacle effects (liquid distortion, particle portrait, spiral gallery, ASCII, depth parallax, dither) need brand fit plus performance budget plus fallback, never on a money or trust call to action, never warp prices, text or faces at rest. Cheap and truthful first: before and after divider, image accordion, exploded view in CSS layers.
+
+House numbers are labelled house rules, never presented as proven standards: bento tile cap, font budget, static weight budget, image-first section cap. There is no default loop budget: motion-rich is the default and a loop budget binds only where a job record sets one. Where a number came from one product, method transfers and the choice is re-decided per project.

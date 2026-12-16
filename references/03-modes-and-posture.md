@@ -1,0 +1,12 @@
+# 03 Modes and posture
+
+Modes name posture, density and emphasis. They never set a motion ceiling. **Motion-rich default, core rule and gate (owner global rule, 16 Dec 2026 04:07 WAT).** All designs default motion-rich in every posture. Bring back and reintroduce all animations, effects, animated and moving items from prior work, made better. Never strip or calm animations in a redesign without the owner explicit say for that project. Restore prior motion, enhance it, and prove it on mobile. Guardrails, not minimisation: content never gated on motion, pause control default playing, offscreen pause, transform and opacity discipline, mobile proof. This supersedes calm-motion and loop-minimisation guidance where they conflict. A calm or stripped result without that explicit say is a gate finding, not a taste choice. **A mode never blocks, excludes, converts or reroutes a task.**
+
+- **Persuade**: one offer, one primary action per viewport, proof near claim, hero earned not assumed, one section per screen where the posture earns it.
+- **Operate**: dense where density helps, motion-rich by default inside the guardrails, animated state changes and value flashes, skeletons that resolve, opening is the live content, content never gated.
+- **Read**: typography and wayfinding carry the page, clear headings, section numbering where order is real, long pages get active nav state.
+- **Experience**: signature moments, the artefact leads, rich motion inside performance guardrails.
+
+Split by section is a recorded design decision about emphasis, never about whether motion is allowed: hero and data sections both default motion-rich, with guardrails fitted to the surface. Any technique may be proposed for any posture. Scroll-linked motion inside a data table is a usability finding with evidence, not a routing rule. Command-shaped passes (audit, critique, polish, distill, harden, clarify, adapt, typeset, layout, colorize, animate, quieter, bolder, delight, onboard, optimize) are checklists, not routing. Cognitive load is checked: one primary action, few choices first, working memory respected.
+
+Direction is grounded in the subject matter. Deliberate type, colour and layout choices could not belong to any other client. Plan, review against the brief, build, critique. Commit to one tailored visual direction; a bold hero only when earned. The brief wins over taste: redirecting a clear brief toward a preferred look is failure. Voice is chosen per audience with a device budget, and copy tells are checked before shipping.
