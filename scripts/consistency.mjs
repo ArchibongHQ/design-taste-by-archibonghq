@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// consistency.mjs — One system.
+// consistency.mjs - One system.
 // Inputs: one CSS file. Groups declarations into variants per element class
 // (one button pair, one card style, one radius scale, one link look) and
 // reports each distinct variant found, with counts. State rules
@@ -176,7 +176,7 @@ function collectConsistency(parsed, file) {
   if (parsed.exotic.length) return empty; // unparseable input: nothing else can be checked reliably
   // Per base selector: merged declarations. State rules fold into their
   // base; the base value wins for EVERY tuple property (a hover colour
-  // change does not split a variant) — a state value only fills in when
+  // change does not split a variant) - a state value only fills in when
   // the base sets nothing.
   const bases = new Map(); // base -> {baseDecls, stateDecls, rules, kinds}
   const radiusCounts = new Map();
@@ -194,7 +194,7 @@ function collectConsistency(parsed, file) {
       // Whole-token matching on the selector's tokens (class names,
       // element names): 'btn' and 'card' allow hyphen/underscore
       // suffixed variants (.btn-primary, .card-wide), but 'primary' and
-      // 'secondary' must be bare tokens — .primary-text is not a button
+      // 'secondary' must be bare tokens - .primary-text is not a button
       // and .cardinal is not a card.
       const tokens = lower.split(/[^a-z0-9_-]+/).filter(Boolean);
       const kinds = new Set();
@@ -243,10 +243,10 @@ function reportConsistency(bases, radiusCounts, file) {
   function report(kind, ruleId, variants, limit, plural, limitText) {
     const n = variants.length;
     if (n > limit) {
-      add('FAIL', ruleId, file, n + ' ' + plural + ' — ' + limitText);
+      add('FAIL', ruleId, file, n + ' ' + plural + ' - ' + limitText);
       variants.forEach((v, i) => add('FAIL', ruleId, file, 'variant ' + (i + 1) + ': (' + v.display + ') (' + v.rules + ' rules)'));
     } else {
-      add('PASS', ruleId, file, n + ' ' + plural + ' — ' + limitText);
+      add('PASS', ruleId, file, n + ' ' + plural + ' - ' + limitText);
       variants.forEach((v, i) => add('PASS', ruleId, file, 'variant ' + (i + 1) + ': (' + v.display + ') (' + v.rules + ' rules)'));
     }
   }

@@ -1,4 +1,4 @@
-// tokens.mjs — Tokens: spacing grid, radius bands/nesting, accent, type.
+// tokens.mjs - Tokens: spacing grid, radius bands/nesting, accent, type.
 // Node stdlib only. Read-only: never writes to the files it checks.
 // STAGED COPY (text-audit 2026-12-04 enforcement pack): the accent rule
 // no longer CANNOT-CHECKs when no --accent custom property is declared.
@@ -372,7 +372,7 @@ function main() {
             radiusBandChecked = true;
             if (num < 4 || num > 20) {
               radiusBandOk = false;
-              add('FAIL', 'T-RADIUS-BAND', loc, `border-radius: ${num}px outside 4–20 / no band`);
+              add('FAIL', 'T-RADIUS-BAND', loc, `border-radius: ${num}px outside 4-20 / no band`);
             }
           }
         }
@@ -420,7 +420,7 @@ function main() {
 
   const firstFile = files[0];
   if (spacingChecked && spacingOk) add('PASS', 'T-SPACING', firstFile, 'all spacing values on the 4px grid');
-  if (radiusBandChecked && radiusBandOk) add('PASS', 'T-RADIUS-BAND', firstFile, 'all radii in 4–20');
+  if (radiusBandChecked && radiusBandOk) add('PASS', 'T-RADIUS-BAND', firstFile, 'all radii in 4-20');
   if (nestChecked && nestOk) add('PASS', 'T-RADIUS-NEST', firstFile, 'inner radius = outer − padding ≥ 4 where positive');
   if (accentValues.size === 0) {
     // No --accent declaration: infer the accent from the chromatic
@@ -429,12 +429,12 @@ function main() {
     // CANNOT-CHECK fired on exactly the pages the brief produces. The
     // inference is deterministic: same CSS, same verdict. Rules:
     //  - the skill's named semantic colours (good/anomaly/link,
-    //    positive/negative) are excluded — they are a semantic palette,
+    //    positive/negative) are excluded - they are a semantic palette,
     //    not accents (references/tokens.md);
     //  - remaining chromatic colours group into hue families (within
     //    15° = one accent family, so amber tints are one accent);
     //  - 0 families -> FAIL (no accent at all: the house accent is
-    //    mandatory — exactly one accent; a deliberate monochrome page
+    //    mandatory - exactly one accent; a deliberate monochrome page
     //    waives T-ACCENT in writing, it does not pass it);
     //    1 family -> PASS (one accent, inferred from usage);
     //    2+ -> FAIL (more than one accent colour).
@@ -453,26 +453,26 @@ function main() {
       fam.members.push(hex);
     }
     if (families.length === 0) {
-      add('FAIL', 'T-ACCENT', firstFile, 'no accent colour used (monochrome palette) — exactly one accent');
+      add('FAIL', 'T-ACCENT', firstFile, 'no accent colour used (monochrome palette) - exactly one accent');
     } else if (families.length === 1) {
       add('PASS', 'T-ACCENT', firstFile, `one accent (inferred from usage: ${families[0].members.join(', ')})`);
     } else {
-      add('FAIL', 'T-ACCENT', firstFile, `${families.length} distinct accent colours (${families.map((f) => f.members.join('/')).join(', ')}) — exactly one accent`);
+      add('FAIL', 'T-ACCENT', firstFile, `${families.length} distinct accent colours (${families.map((f) => f.members.join('/')).join(', ')}) - exactly one accent`);
     }
   } else if (accentValues.size > 1) {
-    add('FAIL', 'T-ACCENT', firstFile, `${accentValues.size} distinct accent values (${[...accentValues.values()].join(', ')}) — exactly one accent`);
+    add('FAIL', 'T-ACCENT', firstFile, `${accentValues.size} distinct accent values (${[...accentValues.values()].join(', ')}) - exactly one accent`);
   } else {
     add('PASS', 'T-ACCENT', firstFile, `one accent (${[...accentValues.values()][0]})`);
   }
   if (families.size > 2) {
-    add('FAIL', 'T-FAMILIES', firstFile, `${families.size} font families (${[...families.values()].join(', ')}) — max 2`);
+    add('FAIL', 'T-FAMILIES', firstFile, `${families.size} font families (${[...families.values()].join(', ')}) - max 2`);
   } else if (families.size > 0) {
     add('PASS', 'T-FAMILIES', firstFile, `${families.size} font ${families.size === 1 ? 'family' : 'families'} (${[...families.values()].join(', ')})`);
   }
   if (bodySizes.size > 3 && !(dense && bodySizes.size === 4)) {
-    add('FAIL', 'T-BODY-SIZES', firstFile, `${bodySizes.size} body sizes (${[...bodySizes].sort((a, b) => a - b).map((n) => n + 'px').join(', ')}) — max 3 (4th size needs --dense: a dense dashboard the brief requests)`);
+    add('FAIL', 'T-BODY-SIZES', firstFile, `${bodySizes.size} body sizes (${[...bodySizes].sort((a, b) => a - b).map((n) => n + 'px').join(', ')}) - max 3 (4th size needs --dense: a dense dashboard the brief requests)`);
   } else if (bodySizes.size === 4 && dense) {
-    add('PASS', 'T-BODY-SIZES', firstFile, `${bodySizes.size} body sizes (${[...bodySizes].sort((a, b) => a - b).map((n) => n + 'px').join(', ')}) — 4th size allowed with --dense`);
+    add('PASS', 'T-BODY-SIZES', firstFile, `${bodySizes.size} body sizes (${[...bodySizes].sort((a, b) => a - b).map((n) => n + 'px').join(', ')}) - 4th size allowed with --dense`);
   } else if (bodySizes.size > 0) {
     add('PASS', 'T-BODY-SIZES', firstFile, `${bodySizes.size} body sizes (${[...bodySizes].sort((a, b) => a - b).map((n) => n + 'px').join(', ')})`);
   }

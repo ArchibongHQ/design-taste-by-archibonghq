@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// scroll.mjs — Gate 4 (Persuade scroll-driven motion), v2.0.0.
+// scroll.mjs - Gate 4 (Persuade scroll-driven motion), v2.0.0.
 // Inputs: CSS + HTML files. Checks the statically detectable parts of
 // SKILL.md §7b (research §8): pinned-scene geometry, scrub sequence
 // manifest and travel, scrub smoothing, parallax rates, theme-morph
@@ -7,7 +7,7 @@
 // What it cannot check is judge-only: whether a scene carries an
 // argument, whether the copy steps are discrete chapters, whether the
 // effect performs the claim. A page with no pinned scene, no scrub
-// canvas and no parallax declares nothing — it PASSES this checker
+// canvas and no parallax declares nothing - it PASSES this checker
 // (nothing scroll-driven to measure); the Persuade quality of such a
 // page is judged by persuade.mjs and by looking, not here.
 // Sequence manifest: a scrub canvas declares itself with
@@ -38,6 +38,7 @@ function add(level, rule, location, detail) {
 function computeResult() {
   if (findings.some((f) => f.level === 'FAIL')) return 'FAIL';
   if (findings.some((f) => f.level === 'CANNOT-CHECK')) return 'CANNOT-CHECK';
+  if (findings.length > 0 && findings.every((f) => f.level === 'NOT-APPLICABLE')) return 'NOT-APPLICABLE';
   return 'PASS';
 }
 function emit(json) {
@@ -50,7 +51,7 @@ function emit(json) {
     lines.push('RESULT: ' + result);
     process.stdout.write(lines.join('\n') + '\n');
   }
-  process.exit(result === 'FAIL' ? 1 : result === 'CANNOT-CHECK' ? 2 : 0);
+  process.exit(result === 'FAIL' ? 1 : result === 'CANNOT-CHECK' ? 2 : 0); // NOT-APPLICABLE exits 0, it is not a pass
 }
 
 // ---------- tiny HTML tag scan ----------
@@ -77,9 +78,9 @@ function checkCss(css, file) {
   const parentHeights = [...css.matchAll(/\.[\w-]*scene[\w-]*\s*\{[^}]*?height\s*:\s*(\d+(?:\.\d+)?)\s*vh/gi)].map((m) => parseFloat(m[1]));
   if (stickyStage) {
     if (parentHeights.length === 0) {
-      add('FAIL', 'SC-SCENE', file, 'sticky scene stage with no tall parent — a pinned scene needs a parent of 150-400vh');
+      add('FAIL', 'SC-SCENE', file, 'sticky scene stage with no tall parent - a pinned scene needs a parent of 150-400vh');
     } else if (parentHeights.some((h) => h < 150 || h > 400)) {
-      add('FAIL', 'SC-SCENE', file, 'scene parent height ' + parentHeights.join(', ') + 'vh — pinned-scene parents are 150-400vh');
+      add('FAIL', 'SC-SCENE', file, 'scene parent height ' + parentHeights.join(', ') + 'vh - pinned-scene parents are 150-400vh');
     } else {
       add('PASS', 'SC-SCENE', file, 'pinned scene: sticky 100vh stage in a ' + parentHeights.join('/') + 'vh parent');
     }
@@ -87,7 +88,7 @@ function checkCss(css, file) {
   // SC-PARALLAX (CSS half): background-position must never be animated.
   if (/background-position\s*:/i.test(css) && /@keyframes/i.test(css)) {
     const kf = css.match(/@keyframes[\s\S]*?background-position\s*:/i);
-    if (kf) add('FAIL', 'SC-PARALLAX', file, 'background-position animated — parallax is transform-only (translate3d)');
+    if (kf) add('FAIL', 'SC-PARALLAX', file, 'background-position animated - parallax is transform-only (translate3d)');
   }
 }
 
@@ -104,31 +105,31 @@ function checkHtml(html, file) {
       if (!Number.isFinite(frames)) {
         add('CANNOT-CHECK', 'SC-NOMANIFEST', loc(el), 'scrub canvas data-frames is not a number');
       } else if (frames < 100) {
-        add('FAIL', 'SC-SCRUB', loc(el), 'scrub sequence has ' + frames + ' frames — 100-200 frames per sequence (fewer looks steppy)');
+        add('FAIL', 'SC-SCRUB', loc(el), 'scrub sequence has ' + frames + ' frames - 100-200 frames per sequence (fewer looks steppy)');
       } else if (frames > 200) {
-        add('WARN', 'SC-SCRUB', loc(el), 'scrub sequence has ' + frames + ' frames — over 200 adds weight without looking smoother');
+        add('WARN', 'SC-SCRUB', loc(el), 'scrub sequence has ' + frames + ' frames - over 200 adds weight without looking smoother');
       } else {
         add('PASS', 'SC-SCRUB', loc(el), 'scrub sequence: ' + frames + ' frames' + (a['data-format'] ? ' (' + a['data-format'] + ')' : ''));
       }
       if (a['data-format'] && a['data-format'].toLowerCase() !== 'webp') {
-        add('WARN', 'SC-SCRUB', loc(el), 'scrub frames are ' + a['data-format'] + ' — WebP is the sequence format');
+        add('WARN', 'SC-SCRUB', loc(el), 'scrub frames are ' + a['data-format'] + ' - WebP is the sequence format');
       }
       const travel = parseFloat(a['data-travel-vh']);
       if ('data-travel-vh' in a) {
         if (!Number.isFinite(travel)) add('CANNOT-CHECK', 'SC-TRAVEL', loc(el), 'data-travel-vh is not a number');
-        else if (travel < 2) add('FAIL', 'SC-TRAVEL', loc(el), 'scroll travel ' + travel + 'vh — at least 2vh per sequence (default 3vh); raise travel before adding frames');
+        else if (travel < 2) add('FAIL', 'SC-TRAVEL', loc(el), 'scroll travel ' + travel + 'vh - at least 2vh per sequence (default 3vh); raise travel before adding frames');
         else add('PASS', 'SC-TRAVEL', loc(el), 'scroll travel ' + travel + 'vh');
       } else {
-        add('WARN', 'SC-TRAVEL', loc(el), 'scrub canvas declares no data-travel-vh — default is 3vh; declare it');
+        add('WARN', 'SC-TRAVEL', loc(el), 'scrub canvas declares no data-travel-vh - default is 3vh; declare it');
       }
       if ('data-scrub' in a) {
         const s = parseFloat(a['data-scrub']);
-        if (!Number.isFinite(s) || s < 0 || s > 1) add('FAIL', 'SC-SMOOTH', loc(el), 'scrub smoothing ' + a['data-scrub'] + ' — damped scrub is 0-1s catch-up (0.5s standard)');
+        if (!Number.isFinite(s) || s < 0 || s > 1) add('FAIL', 'SC-SMOOTH', loc(el), 'scrub smoothing ' + a['data-scrub'] + ' - damped scrub is 0-1s catch-up (0.5s standard)');
         else add('PASS', 'SC-SMOOTH', loc(el), 'scrub smoothing ' + s + 's catch-up');
       }
       // SC-REDUCED: a scrub sequence needs a still alternative.
       if (!('data-still' in a) && !/data-still/i.test(html)) {
-        add('FAIL', 'SC-REDUCED', loc(el), 'scrub sequence has no still alternative (data-still) — reduced motion shows the final frame as a still, downloading only that frame');
+        add('FAIL', 'SC-REDUCED', loc(el), 'scrub sequence has no still alternative (data-still) - reduced motion shows the final frame as a still, downloading only that frame');
       } else {
         add('PASS', 'SC-REDUCED', loc(el), 'scrub sequence has a still alternative for reduced motion');
       }
@@ -136,7 +137,7 @@ function checkHtml(html, file) {
         add('FAIL', 'SC-REDUCED', file, 'scroll-driven page with no prefers-reduced-motion handling');
       }
     } else if (el.tag === 'canvas' && ('data-scrub' in a || 'data-travel-vh' in a)) {
-      add('CANNOT-CHECK', 'SC-NOMANIFEST', loc(el), 'scroll-driven canvas without data-frames — declare the frame manifest');
+      add('CANNOT-CHECK', 'SC-NOMANIFEST', loc(el), 'scroll-driven canvas without data-frames - declare the frame manifest');
     }
     if ('data-parallax' in a) {
       const rate = parseFloat(a['data-parallax']);
@@ -144,32 +145,28 @@ function checkHtml(html, file) {
       if (!Number.isFinite(rate)) {
         add('CANNOT-CHECK', 'SC-PARALLAX', loc(el), 'data-parallax is not a number');
       } else if (rate > 1.0) {
-        add('FAIL', 'SC-PARALLAX', loc(el), 'parallax rate ' + rate + ' — no layer moves faster than the scroll itself (1.0x max)');
+        add('FAIL', 'SC-PARALLAX', loc(el), 'parallax rate ' + rate + ' - no layer moves faster than the scroll itself (1.0x max)');
       } else if (layer === 'bg' && (rate < 0.3 || rate > 0.5)) {
-        add('FAIL', 'SC-PARALLAX', loc(el), 'background parallax rate ' + rate + ' — background layers move at 0.3-0.5x');
+        add('FAIL', 'SC-PARALLAX', loc(el), 'background parallax rate ' + rate + ' - background layers move at 0.3-0.5x');
       } else if (layer === 'mid' && (rate < 0.6 || rate > 0.8)) {
-        add('FAIL', 'SC-PARALLAX', loc(el), 'mid-layer parallax rate ' + rate + ' — decorative mid-layers move at 0.6-0.8x');
+        add('FAIL', 'SC-PARALLAX', loc(el), 'mid-layer parallax rate ' + rate + ' - decorative mid-layers move at 0.6-0.8x');
       } else if (layer === 'fg' && rate !== 1.0) {
-        add('FAIL', 'SC-PARALLAX', loc(el), 'foreground parallax rate ' + rate + ' — the foreground (product) moves at 1.0x');
+        add('FAIL', 'SC-PARALLAX', loc(el), 'foreground parallax rate ' + rate + ' - the foreground (product) moves at 1.0x');
       } else {
         add('PASS', 'SC-PARALLAX', loc(el), 'parallax rate ' + rate + (layer ? ' (' + layer + ')' : ''));
       }
       if (/^h[1-6]$/.test(el.tag) || el.tag === 'p') {
-        add('FAIL', 'SC-PARALLAX', loc(el), 'parallax on text <' + el.tag + '> — parallax never moves text');
+        add('FAIL', 'SC-PARALLAX', loc(el), 'parallax on text <' + el.tag + '> - parallax never moves text');
       }
     }
   }
   const peaks = els.filter((e) => 'data-peak' in e.attrs);
-  if (peaks.length > 2) {
-    add('FAIL', 'SC-PEAK', file, peaks.length + ' peak moments — at most two per page');
-  } else if (peaks.length > 0) {
-    add('PASS', 'SC-PEAK', file, peaks.length + ' peak moment(s)');
+  if (peaks.length > 0) {
+    add('PASS', 'SC-PEAK', file, peaks.length + ' peak moment(s) counted; hierarchy judged by looking, never stripped to meet a count');
   }
   const morphs = els.filter((e) => 'data-theme-morph' in e.attrs);
-  if (morphs.length > 1) {
-    add('FAIL', 'SC-THEME', file, morphs.length + ' theme morphs — at most one theme change per page, at a section boundary');
-  } else if (morphs.length === 1) {
-    add('PASS', 'SC-THEME', file, 'one theme morph, marking a chapter change');
+  if (morphs.length > 0) {
+    add('PASS', 'SC-THEME', file, morphs.length + ' theme morph(s) counted; placement judged by looking, never stripped to meet a count');
   }
   return scrubCount;
 }
@@ -198,6 +195,12 @@ function main() {
     any = true;
   }
   if (!any && !findings.length) add('CANNOT-CHECK', 'SC-NOINPUT', '-', 'no matching input files');
+  // v3.0.0: technique checks follow the technique, not the mode. A page
+  // with no scroll-driven motion declared is NOT-APPLICABLE, not a pass
+  // and not a failure, in any posture.
+  if (any && findings.length === 0) {
+    add('NOT-APPLICABLE', 'SC-NOT-APPLICABLE', inputs[0], 'no scroll-driven motion declared, nothing for this checker to measure');
+  }
   emit(json);
 }
 main();

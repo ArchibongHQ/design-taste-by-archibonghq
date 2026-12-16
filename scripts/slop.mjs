@@ -1,18 +1,15 @@
 #!/usr/bin/env node
-// slop.mjs — anti-pattern checker (reconciled findings).
+// slop.mjs - anti-pattern checker (reconciled findings).
 // Inputs: one or more HTML / CSS files. Reports patterns; never fixes.
-// v2.1.1 slop allowance (option (a), approved 8 Dec 2026): on a
-// Persuade/Experience image-first job, the eyebrow (S-KICKER), uppercase
+// Slop allowance, mode-neutral: the eyebrow (S-KICKER), uppercase
 // tracked label (S-UPPERCASE) and decorative numbering (S-NUMBERING)
-// devices are ALLOWED when they come from the reference images —
-// recorded in the job's analysis.json as `slopAllowance` (devices +
-// source "reference images" + a note saying what information they
-// carry). An allowed finding is reported as ALLOWED, never deleted, so
-// a pass shows why it passed. Anything else — no records, no allowance
-// field, Operate/Read mode, a malformed record — fails exactly as
-// before. The job dir comes from --job-dir <dir> (or a positional
-// directory argument); a --job-dir with missing or broken records is
-// CANNOT-CHECK S-JOBDIR, never a silent pass.
+// devices are ALLOWED in any posture when the job record names the
+// devices, a source (reference images, supplied design, recorded
+// direction or owner order) and what information they carry, as
+// `slopAllowance` in analysis.json or the job log. An allowed finding
+// is reported as ALLOWED, never deleted. No mode label is read.
+// Autoplay and auto-advancing carousels are allowed with a pause
+// control, default playing; without one they fail.
 // Parser limits: the hand-rolled CSS parser below understands flat rule
 // sets plus @media and @keyframes. Nested rules (a `{` inside a rule body,
 // or `&` in a selector) cannot be attributed to a selector, so they are
@@ -20,8 +17,7 @@
 // (@supports, @layer, @container, ...) are skipped as opaque blocks: their
 // contents are neither checked nor reported. The hand-rolled HTML scanner
 // understands well-formed tag soup with quoted or bare attribute values;
-// script/style contents are kept as raw text. One-idea-per-screen on
-// Operate surfaces is NOT checked (deferred — needs a future --mode input).
+// script/style contents are kept as raw text.
 // Node stdlib only.
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -35,12 +31,13 @@ const seen = new Set();
 const ALLOWED_DEVICE_RULES = { eyebrow: 'S-KICKER', 'uppercase-label': 'S-UPPERCASE', numbering: 'S-NUMBERING' };
 const allowedRules = new Map();
 let allowanceNote = '';
+let allowanceSource = 'reference images';
 function add(level, rule, location, detail) {
   const d0 = String(detail).replace(/\s+/g, ' ').trim();
   let lv = level, d = d0;
   if (level === 'FAIL' && allowedRules.has(rule)) {
     lv = 'ALLOWED';
-    d = d0 + ' — allowed: ' + allowedRules.get(rule) + ' from reference images (analysis.json slopAllowance: ' + allowanceNote + ')';
+    d = d0 + ' - allowed: ' + allowedRules.get(rule) + ' from ' + allowanceSource + ' (job record slopAllowance: ' + allowanceNote + ')';
   }
   const key = lv + '|' + rule + '|' + location + '|' + d;
   if (seen.has(key)) return;
@@ -295,6 +292,7 @@ function isVisibleText(t) {
 }
 function elementText(el, scanned) {
   let out = '';
+  // Banned words are copy-lint owned; slop does not duplicate them.
   for (const t of scanned.texts) {
     let p = t.parent;
     while (p) { if (p === el) { out += t.text + ' '; break; } p = p.parent; }
@@ -409,37 +407,37 @@ function checkCss(parsed, file) {
     for (const prop of ['background', 'background-image']) {
       const d = lastDecl(map, prop);
       if (d && /[a-z-]*gradient\s*\(/i.test(d.value)) {
-        if (hueSpread(colorTokens(d.value)) > 15) add('FAIL', 'S-GRADIENT', file + ':' + d.line, 'hue gradient "' + d.value + '" — no hue gradients');
+        if (hueSpread(colorTokens(d.value)) > 15) add('FAIL', 'S-GRADIENT', file + ':' + d.line, 'hue gradient "' + d.value + '" - no hue gradients');
       }
     }
     for (const prop of ['box-shadow', 'text-shadow']) {
       for (const d of map.get(prop) || []) {
         for (const rgb of colorTokens(d.value)) {
           const [, s] = rgbToHsl(rgb[0], rgb[1], rgb[2]);
-          if (s > 30) { add('FAIL', 'S-GLOW', file + ':' + d.line, 'coloured shadow "' + d.value + '" — saturation ' + Math.round(s) + '%'); break; }
+          if (s > 30) { add('FAIL', 'S-GLOW', file + ':' + d.line, 'coloured shadow "' + d.value + '" - saturation ' + Math.round(s) + '%'); break; }
         }
       }
     }
     const clip = lastVal(map, 'background-clip') || lastVal(map, '-webkit-background-clip');
     const bg = lastVal(map, 'background') || lastVal(map, 'background-image');
-    if (clip === 'text' && bg && /[a-z-]*gradient\s*\(/i.test(bg)) add('FAIL', 'S-GRADTEXT', loc, 'gradient text — background-clip: text over a gradient');
+    if (clip === 'text' && bg && /[a-z-]*gradient\s*\(/i.test(bg)) add('FAIL', 'S-GRADTEXT', loc, 'gradient text - background-clip: text over a gradient');
     const bgVal = lastVal(map, 'background') || lastVal(map, 'background-image') || '';
     const radius = lastVal(map, 'border-radius') || '';
     const filter = lastVal(map, 'filter') || '';
-    if (/radial-gradient\s*\(/i.test(bgVal) && /50%/.test(radius) && /blur\s*\(/i.test(filter)) add('FAIL', 'S-BLOB', loc, 'radial gradient + 50% radius + blur — decorative blob/orb');
+    if (/radial-gradient\s*\(/i.test(bgVal) && /50%/.test(radius) && /blur\s*\(/i.test(filter)) add('FAIL', 'S-BLOB', loc, 'radial gradient + 50% radius + blur - decorative blob/orb');
     if ((firstVal(map, 'text-transform') || '').toLowerCase() === 'uppercase') {
       const ls = parseEm(firstVal(map, 'letter-spacing'));
       const fs = parsePx(firstVal(map, 'font-size'));
       if (ls != null && (ls >= 0.2 || (ls >= 0.05 && fs != null && fs > 12))) add('FAIL', 'S-UPPERCASE', loc, 'uppercase tracked label (letter-spacing ' + firstVal(map, 'letter-spacing') + (fs != null ? ', font-size ' + fs + 'px' : '') + ')');
     }
     for (const d of map.get('transition') || []) {
-      for (const item of splitTopLevel(d.value)) if (item.split(/\s+/)[0] === 'all') add('FAIL', 'S-TRANSALL', file + ':' + d.line, 'transition: all — name the properties');
+      for (const item of splitTopLevel(d.value)) if (item.split(/\s+/)[0] === 'all') add('FAIL', 'S-TRANSALL', file + ':' + d.line, 'transition: all - name the properties');
     }
     for (const d of map.get('transition-property') || []) {
-      for (const p of splitTopLevel(d.value)) if (p === 'all') add('FAIL', 'S-TRANSALL', file + ':' + d.line, 'transition-property: all — name the properties');
+      for (const p of splitTopLevel(d.value)) if (p === 'all') add('FAIL', 'S-TRANSALL', file + ':' + d.line, 'transition-property: all - name the properties');
     }
     for (const d of rule.decls) {
-      for (const b of bezierOvershoot(d.value)) add('FAIL', 'S-SPRING', file + ':' + d.line, 'bouncy spring ' + b + ' — control-point y outside 0–1');
+      for (const b of bezierOvershoot(d.value)) add('FAIL', 'S-SPRING', file + ':' + d.line, 'bouncy spring ' + b + ' - control-point y outside 0-1');
     }
     const isCard = /card/i.test(sel);
     if (/:hover/.test(sel) && isCard) {
@@ -449,12 +447,12 @@ function checkCss(parsed, file) {
     }
     const snap = firstVal(map, 'scroll-snap-type');
     if (snap) {
-      if (/\bmandatory\b/.test(snap)) add('FAIL', 'S-SCROLLJACK', loc, 'scroll-snap-type: mandatory — scroll-jacking');
-      else if (/\bproximity\b/.test(snap)) add('WARN', 'S-SCROLLJACK', loc, 'scroll-snap-type: proximity — confirm it does not hijack scrolling');
+      if (/\bmandatory\b/.test(snap)) add('FAIL', 'S-SCROLLJACK', loc, 'scroll-snap-type: mandatory - scroll-jacking');
+      else if (/\bproximity\b/.test(snap)) add('WARN', 'S-SCROLLJACK', loc, 'scroll-snap-type: proximity - confirm it does not hijack scrolling');
     }
     for (const prop of ['background-attachment', 'background']) {
       const v = lastVal(map, prop);
-      if (v && /\bfixed\b/.test(v)) { add('FAIL', 'S-PARALLAX', loc, prop + ' fixed — parallax on text'); break; }
+      if (v && /\bfixed\b/.test(v)) { add('FAIL', 'S-PARALLAX', loc, prop + ' fixed - parallax on text'); break; }
     }
     const parts = splitTopLevel(sel);
     const sectionParts = parts.filter(p => /(^|[\s>+~])section([.#:\[]|$)/.test(p.trim()));
@@ -466,12 +464,11 @@ function checkCss(parsed, file) {
   }
   const fading = sectionRules.filter(s => animationAnimatesOpacity(s.rule, parsed.keyframes));
   for (const s of fading) {
-    if (s.generic || fading.length >= 2) add('FAIL', 'S-FADEALL', file + ':' + s.rule.line, 'fade-in on section "' + s.rule.selector + '" — fade-in on every section');
+    if (s.generic || fading.length >= 2) add('FAIL', 'S-FADEALL', file + ':' + s.rule.line, 'fade-in on section "' + s.rule.selector + '" - fade-in on every section');
   }
 }
 
 // ---- HTML checks ----
-const HYPE_WORDS = ['supercharge', 'seamless', 'unlock', 'magic', 'revolutionize', 'game-changing', 'elevate', 'reimagined', 'AI-powered']; // v2.0.0: Gemini additions (audit §8)
 const CLAIM_PATTERNS = [
   { re: /\bbest\b/i, label: 'best' }, { re: /\bfastest\b/i, label: 'fastest' },
   { re: /\beasiest\b/i, label: 'easiest' }, { re: /most powerful/i, label: 'most powerful' },
@@ -499,6 +496,7 @@ function checkHtml(html, file) {
     return ancestors(el).some(a => isHeroRegion(a) || a === firstSection);
   }
   function isCardEl(el) { return /card/i.test((el.attrs.class || '') + ' ' + (el.attrs.id || '')); }
+  const hasPauseControl = /aria-label\s*=\s*["'][^"']*(pause|play)[^"']*["']|data-motion-pause|pause-motion|motion-pause/i.test(html);
   for (const el of scanned.elements) {
     const loc = file + ':' + el.line;
     const cls = el.attrs.class || '', id = el.attrs.id || '';
@@ -509,25 +507,28 @@ function checkHtml(html, file) {
       const text = elementText(el, scanned);
       if (/new/i.test(text) && EMOJI_RE.test(text)) add('FAIL', 'S-BADGE', loc, '"New ✨"-style badge "' + snippet(text) + '"');
     }
-    if (/carousel|slider/i.test(cls)) add('FAIL', 'S-CAROUSEL', loc, 'carousel/slider markup <' + el.tag + ' class="' + cls + '">');
-    // v2.0.0 (audit §5/§8 — Impeccable craft floor + Gemini): no
+    if (/carousel|slider/i.test(cls) && ('data-autoplay' in el.attrs || 'data-interval' in el.attrs) && !hasPauseControl) add('FAIL', 'S-CAROUSEL', loc, 'auto-advancing carousel with no pause control <' + el.tag + ' class="' + cls + '"> - motion plays by default with a working pause, default playing');
+    // v2.0.0 (audit §5/§8 - Impeccable craft floor + Gemini): no
     // kicker/eyebrow line above a heading, no caption under an image.
-    if (el.tag === 'figcaption') add('FAIL', 'S-CAPTION', loc, 'caption under an image <figcaption> — credits go in one footer line');
-    if (/eyebrow|kicker/i.test(cls + ' ' + id)) add('FAIL', 'S-KICKER', loc, 'kicker/eyebrow line <' + el.tag + ' class="' + cls + '"> — sections start directly with the heading');
-    if ((el.tag === 'video' || el.tag === 'audio') && ('autoplay' in el.attrs)) add('FAIL', 'S-AUTOPLAY', loc, 'autoplay <' + el.tag + '>');
+    if (el.tag === 'figcaption') add('FAIL', 'S-CAPTION', loc, 'caption under an image <figcaption> - credits go in one footer line');
+    if (/eyebrow|kicker/i.test(cls + ' ' + id)) add('FAIL', 'S-KICKER', loc, 'kicker/eyebrow line <' + el.tag + ' class="' + cls + '"> - sections start directly with the heading');
+    if ((el.tag === 'video' || el.tag === 'audio') && ('autoplay' in el.attrs)) {
+      if (hasPauseControl) add('PASS', 'S-AUTOPLAY', loc, 'autoplay <' + el.tag + '> with a pause control, default playing');
+      else add('FAIL', 'S-AUTOPLAY', loc, 'autoplay <' + el.tag + '> with no pause control - motion plays by default with a working pause, default playing');
+    }
     // v2.0.0: a canvas carrying data-frames is a scrub image sequence
-    // (SKILL.md §7b), not a WebGL hero — it is exempt from S-WEBGL.
+    // (SKILL.md §7b), not a WebGL hero - it is exempt from S-WEBGL.
     if ((el.tag === 'canvas' && !('data-frames' in el.attrs)) || (el.tag === 'script' && /three|babylon/i.test(el.attrs.src || ''))) {
-      if (inHero(el)) add('FAIL', 'S-WEBGL', loc, 'WebGL/3D hero <' + el.tag + '> — no WebGL/3D heroes on non-tech pages');
-      else add('WARN', 'S-WEBGL', loc, 'WebGL/3D outside the hero — confirm the mode allows it');
+      if (inHero(el)) add('FAIL', 'S-WEBGL', loc, 'WebGL/3D hero <' + el.tag + '> - no WebGL/3D heroes on non-tech pages');
+      else add('WARN', 'S-WEBGL', loc, 'WebGL/3D outside the hero - confirm the guardrails: pause default playing, offscreen pause, content never gated, mobile proof');
     }
     if (el.tag === 'script' && /tilt/i.test(el.attrs.src || '')) add('FAIL', 'S-TILT', loc, 'tilt library script "' + el.attrs.src + '"');
-    if ((/tab/i.test(cls) || el.attrs.role === 'tablist') && ('data-autoplay' in el.attrs || 'data-interval' in el.attrs)) add('FAIL', 'S-CAROUSEL', loc, 'auto-advancing tabs <' + el.tag + ' class="' + cls + '">');
+    if ((/tab/i.test(cls) || el.attrs.role === 'tablist') && ('data-autoplay' in el.attrs || 'data-interval' in el.attrs) && !hasPauseControl) add('FAIL', 'S-CAROUSEL', loc, 'auto-advancing tabs with no pause control <' + el.tag + ' class="' + cls + '">');
     if (/review|testimonial/i.test(cls)) {
       const text = elementText(el, scanned);
       const hasStars = /[\u2605\u2606]/.test(text);
       const hasAttribution = el.tag === 'cite' || scanned.elements.some(o => (o.tag === 'cite' || /author/i.test(o.attrs.class || '')) && ancestors(o).includes(el));
-      if (hasStars && !hasAttribution) add('WARN', 'S-REVIEW', loc, 'review block with stars and no attribution — confirm it is a real review');
+      if (hasStars && !hasAttribution) add('WARN', 'S-REVIEW', loc, 'review block with stars and no attribution - confirm it is a real review');
     }
     if (isCardEl(el) && ancestors(el).some(a => isCardEl(a))) add('FAIL', 'S-NESTEDCARD', loc, 'card nested inside a card');
     for (const attr of ['aria-label', 'alt', 'title']) {
@@ -548,7 +549,7 @@ function checkHtml(html, file) {
   for (const [parent, kids] of byParent) {
     let run = 0;
     const flush = () => {
-      if (run >= 4) add('FAIL', 'S-BUTTONWALL', file + ':' + parent.line, run + ' adjacent buttons in <' + parent.tag + '> — button wall');
+      if (run >= 4) add('FAIL', 'S-BUTTONWALL', file + ':' + parent.line, run + ' adjacent buttons in <' + parent.tag + '> - button wall');
       run = 0;
     };
     for (const k of kids) {
@@ -563,11 +564,8 @@ function checkHtml(html, file) {
     const text = t.text.replace(/\s+/g, ' ').trim();
     if (!text) continue;
     if (EMOJI_RE.test(text)) add('FAIL', 'S-EMOJI', loc, 'emoji in visible text "' + snippet(text) + '"');
-    for (const w of HYPE_WORDS) {
-      if (new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(text)) add('FAIL', 'C-HYPE', loc, 'hype word "' + w + '" in "' + snippet(text) + '"');
-    }
     for (const c of CLAIM_PATTERNS) {
-      if (c.re.test(text)) add('FAIL', 'C-CLAIM', loc, 'absolute claim "' + c.label + '" in "' + snippet(text) + '"');
+      if (c.re.test(text)) add('FAIL', 'S-CLAIM', loc, 'absolute claim "' + c.label + '" in "' + snippet(text) + '"');
     }
     if (/\bLIVE\b/.test(text)) add('FAIL', 'S-FAKECUE', loc, 'fake LIVE cue "' + snippet(text) + '"');
     if (/scroll\s+down/i.test(text) || /^\s*scroll\s*$/i.test(text)) add('FAIL', 'S-FAKECUE', loc, 'fake scroll cue "' + snippet(text) + '"');
@@ -595,18 +593,25 @@ function loadAllowance(jobDir) {
   // Fail-closed: any problem with the records is CANNOT-CHECK S-JOBDIR
   // (blocks the gate), never a silent grant or a silent denial.
   const job = readAllowanceJson(join(jobDir, 'job.json'));
-  if (job.status === 'missing') { add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'no job.json in the job directory — the allowance needs a job record'); return; }
+  if (job.status === 'missing') { add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'no job.json in the job directory - the allowance needs a job record'); return; }
   if (job.status !== 'ok') { add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'job.json unreadable: ' + job.error); return; }
-  if (!job.value || typeof job.value !== 'object' || Array.isArray(job.value) || !Array.isArray(job.value.sections) || !job.value.sections.some(s => typeof s === 'string' && s.trim())) {
-    add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'job.json lists no sections — not a verifiable image-first job'); return;
+  // v3.0.0: the allowance record may live in analysis.json or in the
+  // job log (job.json). A job-log record needs no image-first sections.
+  const jobAllowance = job.value && typeof job.value === 'object' && !Array.isArray(job.value) ? job.value.slopAllowance : undefined;
+  let analysisAllowance;
+  if (jobAllowance === undefined) {
+    if (!job.value || typeof job.value !== 'object' || Array.isArray(job.value) || !Array.isArray(job.value.sections) || !job.value.sections.some(s => typeof s === 'string' && s.trim())) {
+      add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'job.json lists no sections and no slopAllowance - not a verifiable job record'); return;
+    }
+    const analysis = readAllowanceJson(join(jobDir, 'analysis.json'));
+    if (analysis.status === 'missing') { add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'no analysis.json in the job directory - the allowance needs an analysis record or a job-log record'); return; }
+    if (analysis.status !== 'ok') { add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'analysis.json unreadable: ' + analysis.error); return; }
+    if (!analysis.value || typeof analysis.value !== 'object' || Array.isArray(analysis.value) || !analysis.value.sections || typeof analysis.value.sections !== 'object' || Array.isArray(analysis.value.sections) || Object.keys(analysis.value.sections).length === 0) {
+      add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'analysis.json has no per-section record - not a verifiable image-first job'); return;
+    }
+    analysisAllowance = analysis.value.slopAllowance;
   }
-  const analysis = readAllowanceJson(join(jobDir, 'analysis.json'));
-  if (analysis.status === 'missing') { add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'no analysis.json in the job directory — the allowance needs an analysis record'); return; }
-  if (analysis.status !== 'ok') { add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'analysis.json unreadable: ' + analysis.error); return; }
-  if (!analysis.value || typeof analysis.value !== 'object' || Array.isArray(analysis.value) || !analysis.value.sections || typeof analysis.value.sections !== 'object' || Array.isArray(analysis.value.sections) || Object.keys(analysis.value.sections).length === 0) {
-    add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'analysis.json has no per-section record — not a verifiable image-first job'); return;
-  }
-  const allowance = analysis.value.slopAllowance;
+  const allowance = analysisAllowance || jobAllowance;
   if (allowance === undefined) return; // no allowance recorded: ordinary behaviour, no finding
   if (!allowance || typeof allowance !== 'object' || Array.isArray(allowance)) {
     add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'slopAllowance malformed: expected an object {devices, source, note}'); return;
@@ -614,20 +619,16 @@ function loadAllowance(jobDir) {
   if (!Array.isArray(allowance.devices) || allowance.devices.length === 0 || allowance.devices.some(d => typeof d !== 'string' || !ALLOWED_DEVICE_RULES[d])) {
     add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'slopAllowance malformed: devices must be a non-empty array drawn from eyebrow, uppercase-label, numbering'); return;
   }
-  if (allowance.source !== 'reference images') {
-    add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'slopAllowance malformed: source must be "reference images"'); return;
+  const SOURCES = ['reference images', 'supplied design', 'recorded direction', 'owner order'];
+  if (!SOURCES.includes(allowance.source)) {
+    add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'slopAllowance malformed: source must be one of ' + SOURCES.join(', ')); return;
   }
+  allowanceSource = allowance.source;
   if (typeof allowance.note !== 'string' || !allowance.note.trim()) {
     add('CANNOT-CHECK', 'S-JOBDIR', jobDir, 'slopAllowance malformed: note must be a non-empty string saying what information the devices carry'); return;
   }
-  const mode = job.value.mode;
-  if (mode !== 'Persuade' && mode !== 'Experience') {
-    // Operate/Read (or an undeclared mode) never get the allowance;
-    // the devices still FAIL as before. WARN only, so the record's
-    // presence is visible without blocking on its own.
-    add('WARN', 'S-ALLOWANCE', jobDir, 'slopAllowance recorded but mode is ' + (typeof mode === 'string' && mode ? mode : 'undeclared') + ' — the allowance applies to Persuade/Experience image-first jobs only; eyebrow, uppercase-label and numbering devices still fail');
-    return;
-  }
+  // v3.0.0: mode-neutral. No mode label is read. The record names
+  // the devices, the source, and what information each device carries.
   for (const d of allowance.devices) allowedRules.set(ALLOWED_DEVICE_RULES[d], d);
   allowanceNote = allowance.note.trim();
 }
@@ -643,12 +644,12 @@ function main() {
     if (a === '--json') continue;
     else if (a === '--job-dir') jobDir = args[++i] || null;
     else if (a.startsWith('--job-dir=')) jobDir = a.slice('--job-dir='.length);
-    else if (a.startsWith('--')) { add('CANNOT-CHECK', 'S-JOBDIR', '-', 'unknown flag: ' + a + ' — usage: slop.mjs [--json] [--job-dir <dir>] <files...>'); }
+    else if (a.startsWith('--')) { add('CANNOT-CHECK', 'S-JOBDIR', '-', 'unknown flag: ' + a + ' - usage: slop.mjs [--json] [--job-dir <dir>] <files...>'); }
     else {
       let isDir = false;
       try { isDir = statSync(a).isDirectory(); } catch { isDir = false; }
       if (isDir) {
-        if (jobDir !== null) add('CANNOT-CHECK', 'S-JOBDIR', '-', 'more than one job directory given — usage: slop.mjs [--json] [--job-dir <dir>] <files...>');
+        if (jobDir !== null) add('CANNOT-CHECK', 'S-JOBDIR', '-', 'more than one job directory given - usage: slop.mjs [--json] [--job-dir <dir>] <files...>');
         else jobDir = a;
       } else inputs.push(a);
     }

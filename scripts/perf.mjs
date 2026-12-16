@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// perf.mjs — Gate 2 (performance budget, static part).
+// perf.mjs - Gate 2 (performance budget, static part).
 // Inputs: one HTML file. Static weight ≤ 350 KiB (358,400 bytes), zero
 // external requests on load, WebGL context count. First paint <1s is NOT
 // measured here (the agent measures it in a real browser). External <a href>
@@ -11,7 +11,8 @@ import { readFileSync, existsSync, statSync, realpathSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 
 const CHECKER = 'perf';
-const WEIGHT_LIMIT = 358400; // 350 KiB exactly
+let WEIGHT_LIMIT = 358400; // 350 KiB exactly, default house budget, waivable. A job record may set --budget-kib.
+let BUDGET_LABEL = 'house budget 350 KiB';
 const findings = [];
 const seen = new Set();
 function add(level, rule, location, detail) {
@@ -89,8 +90,8 @@ function checkPerf(html, file) {
   let weight = statSync(file).size;
   const counted = new Set();
   let weightKnown = true;
-  const localRefs = []; // {ref, line} — counted toward the weight
-  const existRefs = []; // {ref, line} — existence-checked only, never weighed
+  const localRefs = []; // {ref, line} - counted toward the weight
+  const existRefs = []; // {ref, line} - existence-checked only, never weighed
   const externalRefs = []; // {url, line}
   let webglCount = 0, webglLoc = file;
   function noteRef(ref, line, countForWeight) {
@@ -191,24 +192,29 @@ function checkPerf(html, file) {
     if (isImage) {
       const hero = /hero/i.test(canon);
       const limit = hero ? 409600 : 256000;
-      if (st.size > limit) add('FAIL', 'P-IMAGE', file, 'image ' + canon.split('/').pop() + ' is ' + (st.size / 1024).toFixed(0) + ' KB — ' + (hero ? 'hero images stay under 400 KB' : 'images stay under 250 KB'));
+      if (st.size > limit) add('FAIL', 'P-IMAGE', file, 'image ' + canon.split('/').pop() + ' is ' + (st.size / 1024).toFixed(0) + ' KB - ' + (hero ? 'hero images stay under 400 KB' : 'images stay under 250 KB'));
     }
   }
-  if (fontCount > 6 || fontBytes > 327680) add('FAIL', 'P-FONT', file, fontCount + ' font file(s), ' + (fontBytes / 1024).toFixed(0) + ' KB total — at most 6 files / 320 KB');
+  if (fontCount > 6 || fontBytes > 327680) add('FAIL', 'P-FONT', file, fontCount + ' font file(s), ' + (fontBytes / 1024).toFixed(0) + ' KB total - at most 6 files / 320 KB');
   else if (fontCount > 0) add('PASS', 'P-FONT', file, fontCount + ' font file(s), ' + (fontBytes / 1024).toFixed(0) + ' KB total within budget');
   if (weightKnown) {
-    if (weight > WEIGHT_LIMIT) add('FAIL', 'P-WEIGHT', file, 'static weight ' + (weight / 1024).toFixed(1) + ' KB exceeds ~350 KB');
-    else add('PASS', 'P-WEIGHT', file, 'static weight ' + (weight / 1024).toFixed(1) + ' KB within ~350 KB');
+    if (weight > WEIGHT_LIMIT) add('FAIL', 'P-WEIGHT', file, 'static weight ' + (weight / 1024).toFixed(1) + ' KiB exceeds the ' + BUDGET_LABEL + ' (waivable in writing). LCP, INP and CLS not run, never inferred from weight');
+    else add('PASS', 'P-WEIGHT', file, 'static weight ' + (weight / 1024).toFixed(1) + ' KiB within the ' + BUDGET_LABEL + '. LCP, INP and CLS not run');
   }
-  if (webglCount > 4) add('FAIL', 'P-WEBGL', webglLoc, webglCount + ' WebGL contexts — at most 4 on Persuade, none on Operate');
-  else if (webglCount > 0) add('WARN', 'P-WEBGL', webglLoc, webglCount + ' WebGL context(s) — confirm the mode is Persuade');
+  if (webglCount > 4) add('FAIL', 'P-WEBGL', webglLoc, webglCount + ' WebGL contexts, over the house budget of 4, record the performance budget and fallback');
+  else if (webglCount > 0) add('WARN', 'P-WEBGL', webglLoc, webglCount + ' WebGL context(s), confirm the recorded budget, static fallback and device check');
 }
 
 // ---- main ----
 function main() {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
-  const inputs = args.filter(a => a !== '--json');
+  const bi = args.indexOf('--budget-kib');
+  if (bi !== -1 && Number.isFinite(parseFloat(args[bi + 1])) && parseFloat(args[bi + 1]) > 0) {
+    WEIGHT_LIMIT = Math.round(parseFloat(args[bi + 1]) * 1024);
+    BUDGET_LABEL = 'job budget ' + args[bi + 1] + ' KiB';
+  }
+  const inputs = args.filter((a, i) => a !== '--json' && a !== '--budget-kib' && (bi === -1 || i !== bi + 1));
   if (inputs.length === 0) {
     add('CANNOT-CHECK', 'P-NOINPUT', '-', 'no input files given');
     emit(json);

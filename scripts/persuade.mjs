@@ -1,34 +1,34 @@
-// persuade.mjs — Gate checker: Persuade-mode quality (hero visual,
-// offer CTA, FAQ fact coverage, invented completion claims).
+// persuade.mjs - conversion-surface checker (hero visual, offer CTA,
+// FAQ fact coverage, invented completion claims), any posture.
 // Staged enforcement pack (text-audit 2026-12-04, failure mode 6): the
 // automated suite could not see the T2 quality gap the blinded judge
-// scored 7–10/15 on the C runs (no hero visual, tautological offer, no
-// booking action, invented claims) while the gate scored them 88.9–93.3.
-// This checker closes that gap. It is MODE-SPECIFIC: a page with no
-// offer/FAQ/hero at all (e.g. an Operate-mode dashboard) is
-// CANNOT-CHECK P-NOT-PERSUADE — "not applicable", not a failure.
+// scored 7-10/15 on the C runs (no hero visual, tautological offer, no
+// booking action, invented claims) while the gate scored them 88.9-93.3.
+// This checker closes that gap. It follows the surface, not a mode
+// label: a page with no offer, FAQ or hero surface is NOT-APPLICABLE,
+// not a failure. No mode is read from job.json or anywhere else.
 // Checks (each a measured PASS/FAIL, never inferred from prose):
-//  P-HERO-VISUAL — the hero contains a non-text visual element: an
+//  P-HERO-VISUAL - the hero contains a non-text visual element: an
 //    <img>/<svg>/<video>/<canvas>, an element with role="img" (a
 //    CSS-composed visual panel), or a background-image on a hero
 //    descendant (inline style or a matching <style> rule). A hero of
 //    text alone FAILs.
-//  P-OFFER-CTA — the offer section must contain a call to action, and
+//  P-OFFER-CTA - the offer section must contain a call to action, and
 //    its target must not be a same-page self-link: an offer CTA whose
 //    href fragment is the offer section's own id (e.g. offer CTA ->
 //    #offer) FAILs P-SELF-LINK. A CTA to another same-page fragment
 //    (e.g. #faq) is WARN P-FRAGMENT-CTA (no booking action); a <button>
 //    with no verifiable target is WARN P-BUTTON-CTA; tel:/mailto:/https:
 //    targets PASS.
-//  P-FAQ-COVERAGE — the FAQ must cover every brief fact: each fact's
+//  P-FAQ-COVERAGE - the FAQ must cover every brief fact: each fact's
 //    terms (from --facts JSON) must appear in the FAQ text. Missing
 //    terms FAIL per fact. No FAQ section FAILs P-NO-FAQ.
-//  P-CLAIM-* — no past-tense completion claim unless the brief states
+//  P-CLAIM-* - no past-tense completion claim unless the brief states
 //    it. Pattern-based, derived from the observed C-r1 inventions
 //    ("was still completed", "joins the 128 active installs",
 //    "done on time"): a matching sentence FAILs unless it contains a
 //    verbatim fact string from --facts. This is pattern matching, not
-//    semantic claim detection — documented limit.
+//    semantic claim detection - documented limit.
 // Usage: node persuade.mjs [--json] [--facts <facts.json>] <html-file>...
 // Facts JSON: {"facts": [{"label": "...", "terms": ["..."], "text": "..."}]}
 // (a bare string entry is treated as a single-term fact).
@@ -51,7 +51,7 @@ function add(level, rule, location, detail) {
   const key = level + '|' + rule + '|' + loc + '|' + d;
   if (seen.has(key)) return;
   seen.add(key);
-  findings.push({ level, rule, location: loc, detail: d });
+  findings.push({ level, rule, location: loc, detail: d, hard: level === 'FAIL' && /^P-CLAIM/.test(rule) });
 }
 function norm(s) {
   return s.toLowerCase().replace(/[₦%]/g, '').replace(/-/g, ' ').replace(/[^a-z0-9. ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -119,7 +119,7 @@ function isSectionLike(el, token) {
   if (token === 'faq' && (label.includes('faq') || label.includes('frequently asked'))) return true;
   // Heading fallback: a bare <section> whose first heading names the
   // section ("The offer", "Questions and answers"). The heading must be
-  // a direct-ish label, not body copy: only h1–h3 descendants count.
+  // a direct-ish label, not body copy: only h1-h3 descendants count.
   const heading = descendants(el).find((d) => /^h[123]$/.test(d.tag));
   if (heading) {
     const ht = norm(ownText(heading));
@@ -148,11 +148,17 @@ function checkFile(file, facts) {
   const faq = findFirst(root, (el) => isSectionLike(el, 'faq'));
   // Mode gate: a persuade page is recognised by its offer or FAQ. A page
   // with neither (e.g. an Operate-mode dashboard, whose first <section>
-  // is not a hero) is CANNOT-CHECK P-NOT-PERSUADE — "not applicable",
+  // is not a hero) is CANNOT-CHECK P-NOT-PERSUADE - "not applicable",
   // not a failure. When either marker is present, all four checks run
   // and a missing hero/offer/FAQ is a FAIL, not a skip.
-  if (!offer && !faq) {
-    add('CANNOT-CHECK', 'P-NOT-PERSUADE', loc, 'no offer or FAQ found — not a persuade-mode page');
+  // v3.0.0: reported as conversion (persuade.mjs, filename kept for
+  // fixture and command stability). Applies when a page declares an
+  // offer, hero or FAQ surface, in any posture. Absence of that surface
+  // is NOT-APPLICABLE. Never punish a dashboard for not being a landing
+  // page, and never let that absence stop delivery.
+  const heroDeclared = findFirst(root, (el) => classTokens(el).map((t) => t.toLowerCase()).includes('hero') || attrValue(el.attrs, 'id').toLowerCase() === 'hero');
+  if (!offer && !faq && !heroDeclared) {
+    add('NOT-APPLICABLE', 'P-NOT-APPLICABLE', loc, 'no offer, hero or FAQ surface declared, conversion checks do not apply to this page');
     return;
   }
 
@@ -197,15 +203,15 @@ function checkFile(file, facts) {
         const href = cta.tag === 'a' ? attrValue(cta.attrs, 'href') : '';
         const label = ownText(cta).slice(0, 40) || cta.tag;
         if (cta.tag === 'button') {
-          add('WARN', 'P-BUTTON-CTA', loc, `offer CTA is a <button> ("${label}") — no verifiable target`);
+          add('WARN', 'P-BUTTON-CTA', loc, `offer CTA is a <button> ("${label}") - no verifiable target`);
         } else if (!href) {
-          add('WARN', 'P-BUTTON-CTA', loc, `offer CTA "${label}" has no href — no verifiable target`);
+          add('WARN', 'P-BUTTON-CTA', loc, `offer CTA "${label}" has no href - no verifiable target`);
         } else if (/^#/.test(href)) {
           const frag = href.slice(1);
           if (offerId && frag === offerId) {
-            add('FAIL', 'P-SELF-LINK', loc, `offer CTA "${label}" links to #${frag} — the offer section itself, not a booking action`);
+            add('FAIL', 'P-SELF-LINK', loc, `offer CTA "${label}" links to #${frag} - the offer section itself, not a booking action`);
           } else {
-            add('WARN', 'P-FRAGMENT-CTA', loc, `offer CTA "${label}" links to same-page #${frag || '(empty)'} — no booking action`);
+            add('WARN', 'P-FRAGMENT-CTA', loc, `offer CTA "${label}" links to same-page #${frag || '(empty)'} - no booking action`);
           }
         } else {
           add('PASS', 'P-OFFER-CTA', loc, `offer CTA "${label}" targets ${href}`);
@@ -237,7 +243,7 @@ function checkFile(file, facts) {
   // Exemption is EXACT equality only: a sentence that IS a verbatim brief
   // fact is not a claim. A sentence that merely CONTAINS a fact phrase
   // while adding a completion claim around it ("Your installation joins
-  // the 128 active installs") is still flagged — the earlier substring
+  // the 128 active installs") is still flagged - the earlier substring
   // exemption let exactly that invention through.
   const factTexts = facts.map((f) => norm(f.text || f.label)).filter(Boolean);
   const sentences = visible.split(/(?<=[.?!])\s+|\n+/);
@@ -288,6 +294,7 @@ function finish(json) {
   let result = 'PASS';
   if (findings.some((f) => f.level === 'FAIL')) result = 'FAIL';
   else if (findings.some((f) => f.level === 'CANNOT-CHECK')) result = 'CANNOT-CHECK';
+  else if (findings.length > 0 && findings.every((f) => f.level === 'NOT-APPLICABLE')) result = 'NOT-APPLICABLE';
   if (json) {
     console.log(JSON.stringify({ checker: CHECKER, result, findings }, null, 2));
   } else {
@@ -295,7 +302,7 @@ function finish(json) {
     for (const f of findings) console.log(`${f.level} ${f.rule} ${f.location} ${f.detail}`);
     console.log('RESULT: ' + result);
   }
-  process.exit(result === 'PASS' ? 0 : result === 'FAIL' ? 1 : 2);
+  process.exit(result === 'FAIL' ? 1 : result === 'CANNOT-CHECK' ? 2 : 0); // NOT-APPLICABLE exits 0
 }
 
 main();

@@ -1,0 +1,30 @@
+{
+  "brief": "Generic fictional example facts for copy checking. Replace with the job record facts for a real job.",
+  "facts": [
+    {
+      "label": "Company name: Northwind Planning",
+      "terms": [
+        "northwind",
+        "planning"
+      ],
+      "text": "Northwind Planning"
+    },
+    {
+      "label": "KPI 1: 128 active projects",
+      "terms": [
+        "128",
+        "active",
+        "projects"
+      ],
+      "text": "128 active projects"
+    },
+    {
+      "label": "KPI 2: 96.4% on-time completion",
+      "terms": [
+        "96.4",
+        "on time"
+      ],
+      "text": "96.4% on-time completion"
+    }
+  ]
+}
