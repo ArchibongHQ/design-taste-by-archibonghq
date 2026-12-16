@@ -1,0 +1,26 @@
+# QA Enforcement configuration. Edit the test command to match this repo.
+
+[test]
+# String (run via shell) or list of arguments. Runs from the repo root.
+command = "node tests/run.mjs"
+
+[flags]
+# Feature-flag names. CI and `check` run the suite with every flag off,
+# then with every flag on. Each flag is exposed to the test process as
+# QA_FLAG_<NAME>=true/false (name upper-cased, non-alphanumerics as _).
+names = []
+
+[drift]
+# Paths (files or directories, relative to the repo root) that must match
+# the live deployment byte for byte. Checked by `qa_enforcement.py drift`.
+paths = ["SKILL.md", "scripts", "references"]
+
+[writing]
+# Banned patterns in prose surfaces only (README, docs, markdown, text,
+# HTML copy, templates, letters). Code, code blocks and test fixtures
+# are exempt. Patterns are regular expressions. Default bans the em
+# dash character, named by code point. Edit or disable to taste.
+enabled = true
+banned_patterns = ["\\u2014"]
+paths = []
+exclude = []
