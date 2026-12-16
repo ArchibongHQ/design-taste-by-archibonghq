@@ -1,9 +1,9 @@
-// frontmatter-check.mjs — skill frontmatter description check (staged
+// frontmatter-check.mjs - skill frontmatter description check (staged
 // enforcement pack, text-audit 2026-12-04, classification backlog #39).
 // Every SKILL.md must carry a `description:` field in its YAML frontmatter
 // (the --- block at the top of the file). Reports:
-//   NO-FRONTMATTER — the file has no --- frontmatter block at all
-//   MISSING-DESCRIPTION — frontmatter exists but has no `description:` key
+//   NO-FRONTMATTER - the file has no --- frontmatter block at all
+//   MISSING-DESCRIPTION - frontmatter exists but has no `description:` key
 // Usage: node frontmatter-check.mjs [root ...]
 //   Each root is searched recursively for SKILL.md files. Default root is
 //   ~/workspace/custom-skills. Exit 0 when every SKILL.md has a
