@@ -33,3 +33,15 @@ notice above applies to each line.
 Copyright (c) 2026 Leonxlnx
 Copyright (c) 2026 Julien Thibeaut
 Copyright (c) 2026 Emil Kowalski
+
+Third-party notices
+
+This package is clean-room: rules are paraphrased, no text, code, templates or assets are copied from the sources below. Notices are retained as a licence precaution and are stated as such. Full provenance and reconciliation: references/provenance.md.
+
+MIT-licensed sources whose notices are retained: emilkowalski/skills (Emil Kowalski), ibelick/ui-skills (Julien Thibeaut), leonxlnx/taste-skill (Leonxlnx), vercel composition and React best-practices skills, and the MIT motion and UI skills listed in references/provenance.md.
+
+Apache-2.0 sources (frontend-design, gemini-frontend-design, impeccable): Apache License 2.0 notice retained. No copied files, no NOTICE file reproduced because nothing was copied.
+
+CC BY 4.0: unslop by Damir Sokolovsky, https://creativecommons.org/licenses/by/4.0/. Credit retained here and in references/provenance.md.
+
+Sources with no licence stated contributed principles only. Nothing from them is copied.
