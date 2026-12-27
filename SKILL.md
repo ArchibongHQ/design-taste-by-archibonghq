@@ -1,7 +1,7 @@
 ---
 name: design-taste
 description: "Master design skill for taste, posture, copy standards and proof discipline. Use on tasks that touch how a product looks, reads, moves or converts, even if nobody says design or copy: design, website, landing page, marketing page, pricing page, hero, UI, UX, dashboard visual, app screen, copywriting, brand, typography, colour, layout, bento, glass, motion, animation, microinteraction, ticker, marquee, testimonial, proof, conversion, SEO, AEO, schema, llms.txt, design audit, redesign, mockup, prototype, banner, deck visual, social asset, report visual, image-first design, and retro-applying standards when any older project is next touched. Applies to all page postures, Persuade, Operate, Read and Experience. Specialist skills win for execution mechanics, for example animation implementation, slide and document file mechanics, and image generation; the routing paragraph in section 2 names the split. Evidence proportionate to the decision, tokens before code by default, outcome-first copy, motion-rich by default in every posture, unified design spec in reference 21 with one spacing scale and an inconsistency and lack review on every delivery, proof discipline, 16 checkers that measure and report, written waivers, skills line in every report. When a specialist owns the surface, load that specialist first and apply these standards through it."
-version: 3.1.0
+version: 3.1.1
 licence: MIT
 ---
 

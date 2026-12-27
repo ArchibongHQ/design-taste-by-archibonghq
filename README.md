@@ -9,7 +9,7 @@
 Research-first means evidence proportionate to the decision, recorded per job. It is not a mandatory research step before work may start.
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Release: v3.1.0](https://img.shields.io/badge/release-v3.1.0-green.svg)](#download)
+[![Release: v3.1.1](https://img.shields.io/badge/release-v3.1.1-green.svg)](#download)
 [![Status: active](https://img.shields.io/badge/status-active-brightgreen.svg)](#status)
 [![Agent skill](https://img.shields.io/badge/agent-skill-blue.svg)](#agent-skill--mcp)
 
@@ -19,15 +19,15 @@ Research-first means evidence proportionate to the decision, recorded per job. I
 
 ## Status
 
-Version 3.1.0, active. A skill package (Markdown rules plus Node checkers), not a hosted service. Last verified 27 Dec 2026 against the built v3.1.0 package (full fixture suite, repository checks, frontmatter check, extractor self-check).
+Version 3.1.1, active. A skill package (Markdown rules plus Node checkers), not a hosted service. Last verified 27 Dec 2026 against the built v3.1.1 package (full fixture suite, repository checks, frontmatter check, extractor self-check).
 
 | Surface | State | Notes |
 |---|---|---|
-| Skill (`SKILL.md`) | 3.1.0 | Modes describe posture only. No mode blocks, excludes, converts or reroutes a task. Unified design spec in reference 21. |
-| References (`references/`) | 3.1.0 | 21 numbered files (`01` to `21`) plus `provenance.md`, read by task type. Reference 21 is the unified design spec. |
+| Skill (`SKILL.md`) | 3.1.1 | Modes describe posture only. No mode blocks, excludes, converts or reroutes a task. Unified design spec in reference 21. |
+| References (`references/`) | 3.1.1 | 21 numbered files (`01` to `21`) plus `provenance.md`, read by task type. Reference 21 is the unified design spec. |
 | Checkers (`scripts/`) | 16, one gate command | Measure and report. Never edit the page checked. |
 | Tests (`tests/`) | 214 test cases | 27 Dec 2026: 214 of 214 passed, 0 failed, 0 skipped. That is 212 fixture cases plus the Chrome resolution unit case and the tokens agreement unit case. |
-| Release asset | `design-taste-v3.1.0.zip` | On the [v3.1.0 release page](#download). No size or hash stated, so nothing here can go stale against it. |
+| Release asset | `design-taste-v3.1.1.zip` | On the [v3.1.1 release page](#download). No size or hash stated, so nothing here can go stale against it. |
 | Licence | MIT | Summary below, full text in [`LICENSE`](LICENSE). |
 
 Stage words are exact: recorded, built, merged, published, installed, invoked differ. Version 3.0.0 removed routing; hard lines stay. History: [README-detail-evidence.md](README-detail-evidence.md).
@@ -197,9 +197,9 @@ Fixtures pair each scenario with `expected.json`; a skipped case fails the run b
 
 ## Download
 
-Install from the published asset so what you run is what was published: `design-taste-v3.1.0.zip` at https://github.com/ArchibongHQ/design-taste-by-archibonghq/releases/tag/v3.1.0
+Install from the published asset so what you run is what was published: `design-taste-v3.1.1.zip` at https://github.com/ArchibongHQ/design-taste-by-archibonghq/releases/tag/v3.1.1
 
-Unzip, point your agent at the `SKILL.md` inside or copy the folder into its skills directory, and verify `skill.yaml` reads 3.1.0. Check the asset name on the release page first. Cloning is the source fallback; earlier releases are on the Releases page. The zip is attached to the Release itself, never left as a build artefact alone (artefacts expire and need a login). GitHub holds code and release asset only: no deployment, no GitHub Pages. Full release table in the detail file below.
+Unzip, point your agent at the `SKILL.md` inside or copy the folder into its skills directory, and verify `skill.yaml` reads 3.1.1. Check the asset name on the release page first. Cloning is the source fallback; earlier releases are on the Releases page. The zip is attached to the Release itself, never left as a build artefact alone (artefacts expire and need a login). GitHub holds code and release asset only: no deployment, no GitHub Pages. Full release table in the detail file below.
 
 ## Roadmap and Contributing
 

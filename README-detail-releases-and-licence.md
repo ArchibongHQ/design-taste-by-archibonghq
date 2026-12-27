@@ -19,7 +19,7 @@ A test-only workflow ships at `.github/workflows/ci.yml` (pull requests and push
 
 | Version | State | Asset |
 |---|---|---|
-| 3.1.0 | Current version, verified 27 Dec 2026 | `design-taste-v3.1.0.zip`, attached to the [v3.1.0 release](https://github.com/ArchibongHQ/design-taste-by-archibonghq/releases/tag/v3.1.0) |
+| 3.1.1 | Current version, verified 27 Dec 2026 | `design-taste-v3.1.1.zip`, attached to the [v3.1.1 release](https://github.com/ArchibongHQ/design-taste-by-archibonghq/releases/tag/v3.1.0) |
 | 3.0.2 | Earlier release, verified 16 Dec 2026 | `design-taste-v3.0.2.zip`, attached to the [v3.0.2 release](https://github.com/ArchibongHQ/design-taste-by-archibonghq/releases/tag/v3.0.2) |
 | 3.0.1 | Earlier release | Skill zip attached to that release on the repository Releases page. |
 | 3.0.0 | Earlier release | Skill zip attached to that release on the repository Releases page. |
