@@ -13,7 +13,19 @@
 //   A-TABINDEX     no tabindex above 0
 //   A-LINK-TEXT    no "click here" / "learn more" link text
 //   A-SKIP         (WARN) no skip link to the main content
-//   A-H1-COUNT     (WARN) more than one <h1>
+//   A-H1-COUNT     FAIL, more than one <h1>
+//   A-TARGET       inline style dimension on an interactive element
+//                  below the reference 21 target floor (44px standard,
+//                  48px preferred, nothing below 24px; a declared
+//                  dense dashboard, --dense, reports the dense band
+//                  as WARN because the exception conditions cannot
+//                  be proven from markup alone)
+//   A-TYPE-FLOOR   inline font-size below the reference 21 type floor
+//                  (no text below 11px, 11px metadata only as WARN,
+//                  form field text at least 16px)
+// Inline styles are the measurable HTML surface here. Stylesheet and
+// style-block values are measured by the tokens checker through the
+// extracted.css step, and rendered hit area by the mobile checker.
 // Focus/dialog behaviour (focus trap, Escape closes, initial focus,
 // visible focus ring) and announcements (aria-live) are NOT statically
 // checkable from markup alone - they are judge-only and belong in the
@@ -88,7 +100,19 @@ function scanHtml(html) {
   return els;
 }
 
-function checkA11y(html, file) {
+// One inline style declaration value as px (1rem = 16px), or null
+// when the value is not a single stated px/rem length.
+function inlineLength(style, prop) {
+  const m = String(style || '').match(new RegExp('(?:^|;)\\s*' + prop + '\\s*:\\s*(-?[\\d.]+)(px|rem)\\b', 'i'));
+  if (!m) return null;
+  const n = parseFloat(m[1]);
+  return m[2].toLowerCase() === 'rem' ? n * 16 : n;
+}
+function fmtPx(n) {
+  return (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100)) + 'px';
+}
+
+function checkA11y(html, file, dense) {
   const els = scanHtml(html);
   const loc = (el) => file + ':' + el.line;
   const labelFors = new Set(els.filter((e) => e.tag === 'label' && e.attrs.for).map((e) => e.attrs.for));
@@ -121,6 +145,42 @@ function checkA11y(html, file) {
     if (el.tag === 'a') {
       const text = (el.text || '').trim().toLowerCase();
       if (/^(click here|learn more|read more|more)$/.test(text)) add('FAIL', 'A-LINK-TEXT', loc(el), 'link text "' + el.text + '" names nothing - links name their destination');
+    }
+    // Inline target and type floors, reference 21 sections 2 and 5.
+    if (a.style) {
+      if (/font-size\s*:\s*var\(/i.test(a.style)) {
+        add('CANNOT-CHECK', 'A-TYPE-FLOOR', loc(el), 'inline font-size uses var() and cannot be resolved from markup alone, so the type floor is not proven for this element');
+      }
+      const fontSize = inlineLength(a.style, 'font-size');
+      if (fontSize !== null) {
+        if (fontSize < 11) add('FAIL', 'A-TYPE-FLOOR', loc(el), 'inline font-size ' + fmtPx(fontSize) + ' is below the 11px floor, no text on any surface is smaller than 11px');
+        else if (fontSize < 12) add('WARN', 'A-TYPE-FLOOR', loc(el), 'inline font-size ' + fmtPx(fontSize) + ' is allowed for non-essential metadata only, essential text is never smaller than 12px');
+        if (['input', 'select', 'textarea'].includes(el.tag) && fontSize < 16) {
+          add('FAIL', 'A-TYPE-FLOOR', loc(el), 'inline font-size ' + fmtPx(fontSize) + ' on a form field is below 16px, form input text is at least 16px so phones do not zoom on focus');
+        }
+      }
+      const interactive = ['a', 'button', 'input', 'select', 'textarea', 'summary'].includes(el.tag)
+        || (a.role || '').toLowerCase() === 'button';
+      if (interactive) {
+        for (const prop of ['height', 'min-height', 'width', 'min-width']) {
+          if (new RegExp('(?:^|;)\\s*' + prop + '\\s*:\\s*var\\(', 'i').test(a.style)) {
+            add('CANNOT-CHECK', 'A-TARGET', loc(el), 'inline ' + prop + ' uses var() and cannot be resolved from markup alone, so the target floor is not proven for this control');
+            continue;
+          }
+          const stated = inlineLength(a.style, prop);
+          if (stated === null) continue;
+          const isHeight = prop === 'height' || prop === 'min-height';
+          if (stated < 24) {
+            add('FAIL', 'A-TARGET', loc(el), 'inline ' + prop + ' ' + fmtPx(stated) + ' is below the absolute 24px floor, nothing interactive is smaller than 24 by 24px');
+          } else if (stated < 44) {
+            if (dense && (!isHeight || stated >= 32)) {
+              add('WARN', 'A-TARGET', loc(el), 'inline ' + prop + ' ' + fmtPx(stated) + ' sits in the dense exception band; the exception conditions in reference 21 section 5 are not proven from markup alone');
+            } else {
+              add('FAIL', 'A-TARGET', loc(el), 'inline ' + prop + ' ' + fmtPx(stated) + ' is below the 44px standard floor (48px preferred); the compact and dense exceptions in reference 21 section 5 need their conditions declared and recorded, or a written waiver');
+            }
+          }
+        }
+      }
     }
     if ('tabindex' in a) {
       const v = parseInt(a.tabindex, 10);
@@ -157,7 +217,8 @@ function checkA11y(html, file) {
 function main() {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
-  const inputs = args.filter((a) => a !== '--json');
+  const dense = args.includes('--dense');
+  const inputs = args.filter((a) => a !== '--json' && a !== '--dense');
   if (inputs.length === 0) {
     add('CANNOT-CHECK', 'A-NOINPUT', '-', 'no input files given');
     emit(json);
@@ -173,7 +234,7 @@ function main() {
       add('CANNOT-CHECK', 'A-UNREADABLE', input, 'input file is unreadable: ' + e.message);
       continue;
     }
-    checkA11y(content, input);
+    checkA11y(content, input, dense);
     any = true;
   }
   if (!any && !findings.length) add('CANNOT-CHECK', 'A-NOINPUT', '-', 'no matching input files');

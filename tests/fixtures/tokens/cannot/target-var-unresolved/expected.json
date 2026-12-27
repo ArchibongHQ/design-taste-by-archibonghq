@@ -1,0 +1,5 @@
+{
+  "exit": 2,
+  "contains": ["CHECK tokens", "RESULT: CANNOT-CHECK", "CANNOT-CHECK T-TARGET"],
+  "json": true
+}

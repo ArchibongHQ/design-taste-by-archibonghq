@@ -26,7 +26,7 @@ const CHECKERS = ['contrast', 'tokens', 'copy-lint', 'slop', 'motion', 'scroll',
 // Hard-line rules: always reported at full strength. Delivery with one
 // open needs a written waiver plus disclosure. A checker may also mark
 // a finding hard: true directly; either signal counts.
-const HARD_RULE = /^(C-RATIO|C-RATIO-LARGE|A-|R-ROW-COVERED|O-DOC-OVERFLOW|O-INNER-CLIP|MO-TAP|P-CLAIM|M-PLACEHOLDER|M-TITLE|M-LANG|C-PLACEHOLDER|C-INVENTED|C-DASH|IF-CROP|M-LOOP-LAYOUT)/;
+const HARD_RULE = /^(C-RATIO|C-RATIO-LARGE|A-|R-ROW-COVERED|O-DOC-OVERFLOW|O-INNER-CLIP|MO-TAP|P-CLAIM|M-PLACEHOLDER|M-TITLE|M-LANG|C-PLACEHOLDER|C-INVENTED|C-DASH|IF-CROP|M-LOOP-LAYOUT|T-TARGET|T-TYPE-FLOOR)/; // T-TARGET and T-TYPE-FLOOR are the reference 21 target and type floors, hard lines like the mobile tap rule. T-SPACING and the radius rules stay taste findings with the waiver path.
 const IGNORED_DIRS = new Set(['node_modules', '.git', 'dist', 'vendor', 'coverage']);
 const MAX_FILES = 5000;
 const SPAWN_TIMEOUT_MS = 60000; // browser checkers start Chrome per width; 30s flaked under load
@@ -148,7 +148,7 @@ function inputsFor(checker, got, target, jobDir) {
 function extraArgs(checker, opts) {
   if (checker === 'persuade' && opts.facts) return ['--facts', opts.facts];
   if (checker === 'copy-lint' && opts.allowlist) return ['--allowlist', opts.allowlist];
-  if (checker === 'tokens' && opts.dense) return ['--dense'];
+  if ((checker === 'tokens' || checker === 'a11y') && opts.dense) return ['--dense'];
   if (checker === 'slop' && opts.jobDir) return ['--job-dir', opts.jobDir];
   // Job-record budgets: perfBudgetKiB and loopBudget in job.json.
   if (checker === 'perf' && opts.job && Number.isFinite(opts.job.perfBudgetKiB)) return ['--budget-kib', String(opts.job.perfBudgetKiB)];

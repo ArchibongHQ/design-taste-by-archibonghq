@@ -1,0 +1,2 @@
+.card { margin: var(--card-space); padding: calc(1rem + 2px); border-radius: 50%; font-size: 1em; }
+button.primary { min-height: 10%; }

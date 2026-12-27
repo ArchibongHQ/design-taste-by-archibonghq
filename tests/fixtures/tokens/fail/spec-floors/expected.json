@@ -1,0 +1,5 @@
+{
+  "exit": 1,
+  "contains": ["CHECK tokens", "RESULT: FAIL", "FAIL T-SPACING", "10px", "FAIL T-TARGET", "32px", "FAIL T-TYPE-FLOOR", "FAIL T-RADIUS-BAND"],
+  "json": true
+}
