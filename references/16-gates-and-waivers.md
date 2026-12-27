@@ -3,7 +3,7 @@
 Seven quality headings organise the report. They do not stop delivery.
 
 1. Evidence: every major decision cites a benchmark pattern, a trend with risk level, or a conversion principle.
-2. Tokens: design system and machine-readable tokens, contrast computed in both themes.
+2. Tokens: design system and machine-readable tokens on the unified spec in reference 21, contrast computed in light, dark and increased contrast themes.
 3. Accessibility: WCAG 2.1 AA, keyboard and screen reader checks, reduced-motion per-project owner decision as recorded, full-animation exception stated where ordered, compliance never claimed for an exception.
 4. Performance: LCP, INP and CLS in budget on mobile, or stated not run.
 5. Copy clarity: cold reader states product, audience and outcome after a five-second scan.
@@ -17,10 +17,10 @@ Standing checks beside them: prose scan zero on the named shipping surface, forb
 | Checker | Measures | Hard line |
 |---|---|---|
 | contrast | WCAG AA pairs, accent from tokens only | yes |
-| tokens | spacing grid, radius bands, accent inference, type | no |
+| tokens | one spacing scale, one radius ladder with nested floor, type floor, explicit target dimensions, accent inference, families, body sizes | target and type floors yes, spacing and radius no |
 | copy-lint | banned words, placeholder facts, multiple H1, banned dash in prose, invented-proof markers | placeholder, invented, dash |
 | slop | template patterns, mode-neutral allowance | no |
-| motion | motion-rich default: motion inventory checklist before redesign, missing or stripped motion, content gating, curves, durations, loop counts, explicit job loop budget only, layout loops, pause control default playing, offscreen pause, reduced-motion presence, content never gated | missing or stripped motion without owner explicit calm say, layout loop without duties, moving content with no pause signal |
+| motion | motion-rich default: motion inventory checklist before redesign, missing or stripped motion, content gating, curves including the exit-only accelerate curve, durations, loop counts, explicit job loop budget only, layout loops, pause control default playing, offscreen pause, reduced-motion presence, content never gated | missing or stripped motion without owner explicit calm say, layout loop without duties, moving content with no pause signal |
 | scroll | declared scroll-driven motion only, otherwise NOT-APPLICABLE | no |
 | perf | static weight against job budget, external requests, image and font weight | no |
 | mobile | tap targets, column warning at 390 | tap targets |
@@ -29,7 +29,7 @@ Standing checks beside them: prose scan zero on the named shipping surface, forb
 | rows | row covered by a sticky header | yes |
 | inner-overflow | document and inner-container clipping at 320 and 390 | yes |
 | persuade | conversion surface where declared, otherwise NOT-APPLICABLE | invented claims |
-| a11y | names, labels, heading order, multiple H1, focus signal, marquee duplication, pause control | yes |
+| a11y | names, labels, heading order, multiple H1, focus signal, marquee duplication, pause control, inline style target and type floors | yes |
 | meta | title, lang, placeholder head values, schema facts against visible text, raw HTML facts, llms.txt presence | placeholder, title, lang |
 | image-first | declared route records, otherwise NOT-APPLICABLE | provenance gaps |
 
