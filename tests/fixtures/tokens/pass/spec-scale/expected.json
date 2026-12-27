@@ -1,0 +1,6 @@
+{
+  "exit": 0,
+  "contains": ["CHECK tokens", "RESULT: PASS", "PASS T-SPACING", "PASS T-TARGET", "PASS T-TYPE-FLOOR", "PASS T-RADIUS-BAND"],
+  "not_contains": ["FAIL ", "CANNOT-CHECK"],
+  "json": true
+}

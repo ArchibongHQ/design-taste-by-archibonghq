@@ -188,7 +188,7 @@ function isTime(tok) { return parseTime(tok) !== null; }
 const TIMING_KEYWORDS = new Set(['ease', 'ease-in', 'ease-out', 'ease-in-out', 'linear', 'step-start', 'step-end']);
 function isTiming(tok) { return TIMING_KEYWORDS.has(tok) || /^(cubic-bezier|steps|frames)\(/.test(tok); }
 const ANIM_KEYWORDS = new Set(['infinite', 'normal', 'reverse', 'alternate', 'alternate-reverse', 'none', 'forwards', 'backwards', 'both', 'running', 'paused']);
-const ALLOWED_BEZIERS = [[0.22, 1, 0.36, 1], [0.23, 1, 0.32, 1], [0.77, 0, 0.175, 1], [0.32, 0.72, 0, 1], [0.2, 0.8, 0.2, 1]]; // v2.0.0: TasteSkill's own UI curve (audit §3) was failing M-CURVE
+const ALLOWED_BEZIERS = [[0.22, 1, 0.36, 1], [0.23, 1, 0.32, 1], [0.77, 0, 0.175, 1], [0.32, 0.72, 0, 1], [0.2, 0.8, 0.2, 1], [0.6, 0, 0.8, 0.6]]; // enter, enter strong, move, drawer, legacy UI curve, and the exit-only accelerate curve from reference 21 section 8. This checker measures the curve value only; it cannot tell an entrance from an exit, so using the exit curve on an entrance is a review finding, not a checker pass claim.
 function bezierParams(tok) {
   const m = tok.match(/^cubic-bezier\(\s*([^)]*)\)$/);
   if (!m) return null;

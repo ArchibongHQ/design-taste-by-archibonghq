@@ -1,12 +1,24 @@
-// tokens.mjs - Tokens: spacing grid, radius bands/nesting, accent, type.
+// tokens.mjs - Tokens: the unified design spec in
+// references/21-unified-design-spec.md where CSS states a measurable
+// value: one spacing scale, one radius ladder with nested floor, type
+// floor, explicit target dimensions, accent, families, body sizes.
 // Node stdlib only. Read-only: never writes to the files it checks.
-// STAGED COPY (text-audit 2026-12-04 enforcement pack): the accent rule
-// no longer CANNOT-CHECKs when no --accent custom property is declared.
-// It infers the accent from the chromatic colours actually used for
-// text/backgrounds (see the T-ACCENT block in main), so a brief-compliant
-// single-file artifact (literal hex, no var() colours) always gets a
-// measured PASS/FAIL instead of CANNOT-CHECK. Original live file:
-// ~/workspace/custom-skills/design-taste/scripts/tokens.mjs
+// The accent rule infers the accent from the chromatic colours actually
+// used for text/backgrounds when no --accent custom property is
+// declared (see the T-ACCENT block in main), so a single-file artifact
+// with literal hex colours gets a measured PASS/FAIL instead of
+// CANNOT-CHECK.
+// Target rule limit: only an explicit height, min-height, width or
+// min-width on a clearly interactive selector is measured here. A
+// dimension CSS does not state is not proven by this checker; rendered
+// hit area is measured by the mobile checker from the DOM dump. The
+// compact and dense exception conditions in reference 21 section 5
+// cannot be proven from CSS alone, so a declared dense dashboard
+// (--dense or a dense-dashboard comment) turns a dense-sized target
+// into a WARN naming the unproven conditions, never a silent pass.
+// Provisional values from reference 21 section 11 are never hard rules
+// here. Every hard value below is an official-page value or a house
+// decision named in the spec.
 // Parser limits (hand-rolled CSS subset): understands flat rule blocks
 // (`selector { prop: value; ... }`), /* */ comments, @media/@supports
 // (recursed); @keyframes bodies are skipped (frames are not page rules).
@@ -14,11 +26,17 @@
 // syntax, or multi-value shorthands for the radius-nesting rule (those
 // rules are skipped for that rule only).
 // Anything it cannot parse is reported CANNOT-CHECK, never passed silently.
-// Non-px lengths (em, rem, %) are not checked against the px grid.
+// Lengths in px and rem are checked (1rem = 16px at the default root
+// size, per reference 21). Other units (em, %, viewport units) depend
+// on context this checker cannot see, so they are not measured here.
 import { readFileSync, existsSync } from 'node:fs';
 
 const CHECKER = 'tokens';
-const SPACING = [4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128];
+// One spacing scale, reference 21 section 1. Multiples of 8 are the
+// layout rhythm inside this scale, not a second scale.
+const SPACING = [0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96];
+// One radius ladder, reference 21 section 7. Full radius is 999px.
+const RADII = [0, 2, 4, 6, 8, 12, 16, 20, 999];
 const GENERIC_FAMILIES = new Set([
   'serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui',
   'ui-sans-serif', 'ui-serif', 'ui-monospace', 'emoji', 'math', 'fangsong',
@@ -148,6 +166,27 @@ function pxValues(value) {
   for (const m of value.matchAll(/(-?[\d.]+)px/g)) out.push(parseFloat(m[1]));
   return out;
 }
+// Numeric px/rem lengths in a value, converted to px, in order. The
+// raw text travels with each value so a finding can quote what shipped.
+function lengthValues(value) {
+  const out = [];
+  for (const m of value.matchAll(/(-?[\d.]+)(px|rem)\b/gi)) {
+    const n = parseFloat(m[1]);
+    out.push({ raw: m[0], px: m[2].toLowerCase() === 'rem' ? n * 16 : n });
+  }
+  return out;
+}
+// One whole-value px/rem length, or null when the value is anything
+// else (a shorthand, a percentage, a function, a keyword).
+function singleLength(value) {
+  const m = value.trim().match(/^(-?[\d.]+)(px|rem)$/i);
+  if (!m) return null;
+  const n = parseFloat(m[1]);
+  return m[2].toLowerCase() === 'rem' ? n * 16 : n;
+}
+function fmtPx(n) {
+  return (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100)) + 'px';
+}
 function singlePx(value) {
   const vals = pxValues(value);
   if (vals.length !== 1) return null;
@@ -257,6 +296,10 @@ function main() {
   let radiusBandOk = true;
   let nestChecked = false;
   let nestOk = true;
+  let typeFloorChecked = false;
+  let typeFloorOk = true;
+  let targetChecked = false;
+  let targetOk = true;
   const accentValues = new Map(); // normalised value -> display value
   const usedChromatic = new Map(); // hex key -> display value, from color/background use
   const families = new Map(); // lower-case name -> display name
@@ -318,7 +361,10 @@ function main() {
           let v = val.trim();
           if (v.toLowerCase().startsWith('var(')) {
             const resolved = resolveVar(v);
-            if (resolved === undefined) {
+            if (resolved === null) {
+              // A var() inside a shorthand is not a whole value: the stated
+              // lengths beside it are still checked below.
+            } else if (resolved === undefined) {
               accentUnresolved = true;
               continue;
             }
@@ -347,32 +393,130 @@ function main() {
             if (!usedChromatic.has(key)) usedChromatic.set(key, { token, rgb: c });
           }
         }
-        // Spacing: margin/padding must be on the 4px grid; gap also
-        // allows 2 and 6. 0 and auto are always allowed. Every px number
-        // in the value is checked, including inside calc() / clamp() /
-        // min() / max(); a function call must not let an off-grid length
-        // evade the grid check.
+        // Spacing: margin, padding and gap values must sit on the one
+        // spacing scale (reference 21 section 1). 0 and auto are always
+        // allowed. Every px/rem length in the value is checked,
+        // including inside calc() / clamp() / min() / max(); a function
+        // call must not let an off-scale length evade the check.
+        // Negative space uses the same ladder, at most minus 32px.
+        // A var() value resolves against :root; an unresolvable var()
+        // is CANNOT-CHECK, never a silent pass.
         if (SPACING_PROPS.has(prop) || GAP_PROPS.has(prop)) {
-          for (const raw of pxValues(val)) {
-            const num = Math.abs(raw);
-            if (num === 0) continue;
+          let v = val.trim();
+          if (v.toLowerCase().startsWith('var(')) {
+            const resolved = resolveVar(v);
+            if (resolved === null) {
+              // A var() inside a shorthand is not a whole value: the stated
+              // lengths beside it are still checked below.
+            } else if (resolved === undefined) {
+              spacingChecked = true;
+              spacingOk = false;
+              add('CANNOT-CHECK', 'T-SPACING', loc, `${prop}: ${v} cannot be resolved, so the spacing scale is not proven for this value`);
+              v = '';
+            } else v = resolved;
+          }
+          for (const { raw, px } of lengthValues(v)) {
             spacingChecked = true;
-            const allowed = GAP_PROPS.has(prop)
-              ? SPACING.includes(num) || num === 2 || num === 6
-              : SPACING.includes(num);
+            const num = Math.abs(px);
+            const allowed = SPACING.includes(num) && (px >= 0 || num <= 32);
             if (!allowed) {
               spacingOk = false;
-              add('FAIL', 'T-SPACING', loc, `${prop}: ${num}px not on the 4px grid (4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128)`);
+              add('FAIL', 'T-SPACING', loc, `${prop}: ${raw} (${fmtPx(px)}) is off the one spacing scale (0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96px; negative at most minus 32px)`);
             }
           }
         }
-        // Radius bands: every border-radius px value must fall in 4-20.
+        // Spec token definitions carry their value in the name, so the
+        // name and the number can never drift apart (reference 21).
+        const spaceToken = prop.match(/^--dt-space-(\d+)$/);
+        if (spaceToken) {
+          spacingChecked = true;
+          const named = parseInt(spaceToken[1], 10);
+          const stated = singleLength(val);
+          if (!SPACING.includes(named) || (stated !== named && !(named === 0 && val.trim() === '0'))) {
+            spacingOk = false;
+            add('FAIL', 'T-SPACING', loc, `${prop}: ${val.trim()} does not state the ${named}px step its name carries on the one spacing scale`);
+          }
+        }
+        const radiusToken = prop.match(/^--dt-radius-(\d+|full)$/);
+        if (radiusToken) {
+          radiusBandChecked = true;
+          const named = radiusToken[1] === 'full' ? 999 : parseInt(radiusToken[1], 10);
+          const stated = singleLength(val);
+          if (!RADII.includes(named) || (stated !== named && !(named === 0 && val.trim() === '0'))) {
+            radiusBandOk = false;
+            add('FAIL', 'T-RADIUS-BAND', loc, `${prop}: ${val.trim()} does not state the ${named}px step its name carries on the one radius ladder`);
+          }
+        }
+        // Radius ladder: every border-radius px/rem value must be a
+        // ladder step (reference 21 section 7). A percentage radius is
+        // context sized and is not measured here.
         if (prop === 'border-radius' || /^border-(top|bottom)-(left|right)-radius$/.test(prop)) {
-          for (const num of pxValues(val)) {
-            radiusBandChecked = true;
-            if (num < 4 || num > 20) {
+          let v = val.trim();
+          if (v.toLowerCase().startsWith('var(')) {
+            const resolved = resolveVar(v);
+            if (resolved === null) {
+              // A var() inside a shorthand is not a whole value: the stated
+              // lengths beside it are still checked below.
+            } else if (resolved === undefined) {
+              radiusBandChecked = true;
               radiusBandOk = false;
-              add('FAIL', 'T-RADIUS-BAND', loc, `border-radius: ${num}px outside 4-20 / no band`);
+              add('CANNOT-CHECK', 'T-RADIUS-BAND', loc, `${prop}: ${v} cannot be resolved, so the radius ladder is not proven for this value`);
+              v = '';
+            } else v = resolved;
+          }
+          for (const { raw, px } of lengthValues(v)) {
+            radiusBandChecked = true;
+            if (!RADII.includes(px)) {
+              radiusBandOk = false;
+              add('FAIL', 'T-RADIUS-BAND', loc, `border-radius: ${raw} (${fmtPx(px)}) is off the one radius ladder (0, 2, 4, 6, 8, 12, 16, 20, 999px)`);
+            }
+          }
+        }
+        // Target floor: an explicit dimension on a clearly interactive
+        // selector (reference 21 section 5). 48px preferred, 44px
+        // standard floor, nothing interactive below 24px. A value from
+        // 24px to 43px fails unless a dense dashboard is declared, and
+        // even then the exception conditions are unproven from CSS, so
+        // it reports WARN, never a pass. A dense control height is
+        // 32px, so a declared dense height below 32px still fails.
+        const TARGET_PROPS = new Set(['height', 'min-height', 'width', 'min-width']);
+        if (TARGET_PROPS.has(prop)) {
+          const selParts = r.selector.toLowerCase().split(',');
+          const interactive = selParts.some((part) => {
+            const tokens = part.split(/[^a-z0-9_-]+/).filter(Boolean);
+            const element = /(^|[\s>+~])(button|a|input|select|textarea|summary)(?=[\s>+~:.#[\]]|$)/.test(part.trim());
+            return element
+              || tokens.some((t) => t === 'btn' || t.startsWith('btn-') || t.startsWith('btn_')
+                || t === 'button' || t.startsWith('button-') || t.startsWith('button_')
+                || t === 'cta' || t.startsWith('cta-') || t.startsWith('cta_'))
+              || /\[role\s*=\s*["']?button["']?\]/.test(part);
+          });
+          if (interactive) {
+            let v = val.trim();
+            if (v.toLowerCase().startsWith('var(')) {
+              const resolved = resolveVar(v);
+              if (resolved === undefined) {
+                targetChecked = true;
+                targetOk = false;
+                add('CANNOT-CHECK', 'T-TARGET', loc, `${prop}: ${v} cannot be resolved, so the target floor is not proven for this control`);
+                v = '';
+              } else v = resolved;
+            }
+            const stated = v ? singleLength(v) : null;
+            if (stated !== null) {
+              targetChecked = true;
+              const isHeight = prop === 'height' || prop === 'min-height';
+              if (stated < 24) {
+                targetOk = false;
+                add('FAIL', 'T-TARGET', loc, `${prop}: ${fmtPx(stated)} is below the absolute 24px floor, nothing interactive is smaller than 24 by 24px`);
+              } else if (stated < 44) {
+                if (dense && (!isHeight || stated >= 32)) {
+                  add('WARN', 'T-TARGET', loc, `${prop}: ${fmtPx(stated)} sits in the dense exception band; the exception conditions in reference 21 section 5 (fine pointer, opted-in density, 8px clear, never primary, destructive, confirmation, navigation or submit) are not proven from CSS alone`);
+                } else {
+                  targetOk = false;
+                  add('FAIL', 'T-TARGET', loc, `${prop}: ${fmtPx(stated)} is below the 44px standard floor (48px preferred); the compact and dense exceptions in reference 21 section 5 need their conditions declared and recorded, or a written waiver`);
+                }
+              }
             }
           }
         }
@@ -392,36 +536,63 @@ function main() {
           }
         }
         // Body sizes: distinct font-size values in the 12-15px band.
+        // Type floor (reference 21 section 2): no text below 11px,
+        // essential text never below 12px, 11px carries non-essential
+        // metadata only, and form input text is at least 16px so phones
+        // do not zoom on focus. A clamp() or other function value is
+        // not a single stated size and is not measured here.
         if (prop === 'font-size') {
-          const m = val.match(/^([\d.]+)px$/);
-          if (m) {
-            const num = parseFloat(m[1]);
+          let v = val.trim();
+          if (v.toLowerCase().startsWith('var(')) {
+            const resolved = resolveVar(v);
+            v = typeof resolved === 'string' ? resolved.trim() : '';
+          }
+          const num = v ? singleLength(v) : null;
+          if (num !== null) {
             if (num >= 12 && num <= 15) bodySizes.add(num);
+            typeFloorChecked = true;
+            const isFormField = r.selector.toLowerCase().split(',').some((part) =>
+              /(^|[\s>+~])(input|select|textarea)(?=[\s>+~:.#[\]]|$)/.test(part.trim()));
+            if (num < 11) {
+              typeFloorOk = false;
+              add('FAIL', 'T-TYPE-FLOOR', loc, `font-size: ${fmtPx(num)} is below the 11px floor, no text on any surface is smaller than 11px`);
+            } else if (num < 12) {
+              add('WARN', 'T-TYPE-FLOOR', loc, `font-size: ${fmtPx(num)} is allowed for non-essential metadata only, never instructions, errors, labels or body copy; essential text is never smaller than 12px`);
+            }
+            if (isFormField && num < 16) {
+              typeFloorOk = false;
+              add('FAIL', 'T-TYPE-FLOOR', loc, `font-size: ${fmtPx(num)} on a form field is below 16px, form input text is at least 16px so phones do not zoom on focus`);
+            }
           }
         }
       }
       // Radius nesting: single radius R + single padding P. The inner
-      // radius is R - P; a positive inner radius below 4 fails. When the
-      // padding swallows the radius (R - P <= 0) the inner corner is
-      // square, so there is no small inner radius to fail. Multi-value
-      // shorthands are skipped for this rule (not guessed).
-      const radius = r.decls.has('border-radius') ? singlePx(r.decls.get('border-radius')) : null;
-      const padding = r.decls.has('padding') ? singlePx(r.decls.get('padding')) : null;
+      // radius is R - P with a floor of 2px (reference 21 section 7,
+      // replacing the older floor of 4px for the smallest nested
+      // elements). Where padding meets or exceeds the outer radius
+      // the inner element takes 4px; that inner element is a different
+      // rule, so this checker cannot see it and claims only the
+      // measured statement in its PASS line. Multi-value shorthands
+      // are skipped for this rule (not guessed).
+      const radius = r.decls.has('border-radius') ? singleLength(r.decls.get('border-radius')) : null;
+      const padding = r.decls.has('padding') ? singleLength(r.decls.get('padding')) : null;
       if (radius !== null && padding !== null) {
         nestChecked = true;
         const inner = radius - padding;
-        if (inner > 0 && inner < 4) {
+        if (inner > 0 && inner < 2) {
           nestOk = false;
-          add('FAIL', 'T-RADIUS-NEST', loc, `outer ${radius} − padding ${padding} = ${inner} < 4`);
+          add('FAIL', 'T-RADIUS-NEST', loc, `outer ${fmtPx(radius)} minus padding ${fmtPx(padding)} = ${fmtPx(inner)}, below the nested radius floor of 2px`);
         }
       }
     }
   }
 
   const firstFile = files[0];
-  if (spacingChecked && spacingOk) add('PASS', 'T-SPACING', firstFile, 'all spacing values on the 4px grid');
-  if (radiusBandChecked && radiusBandOk) add('PASS', 'T-RADIUS-BAND', firstFile, 'all radii in 4-20');
-  if (nestChecked && nestOk) add('PASS', 'T-RADIUS-NEST', firstFile, 'inner radius = outer − padding ≥ 4 where positive');
+  if (spacingChecked && spacingOk) add('PASS', 'T-SPACING', firstFile, 'all stated spacing values on the one spacing scale');
+  if (radiusBandChecked && radiusBandOk) add('PASS', 'T-RADIUS-BAND', firstFile, 'all stated radii on the one radius ladder');
+  if (nestChecked && nestOk) add('PASS', 'T-RADIUS-NEST', firstFile, 'no positive inner radius below the floor of 2px where radius and padding are both stated');
+  if (typeFloorChecked && typeFloorOk) add('PASS', 'T-TYPE-FLOOR', firstFile, 'all stated font sizes at or above the type floor');
+  if (targetChecked && targetOk) add('PASS', 'T-TARGET', firstFile, 'all stated interactive dimensions at or above the target floor, or in the declared dense band with conditions unproven');
   if (accentValues.size === 0) {
     // No --accent declaration: infer the accent from the chromatic
     // colours actually used. A brief-compliant page uses literal hex and

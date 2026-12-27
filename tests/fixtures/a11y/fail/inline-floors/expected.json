@@ -1,0 +1,5 @@
+{
+  "exit": 1,
+  "contains": ["CHECK a11y", "RESULT: FAIL", "FAIL A-TARGET", "FAIL A-TYPE-FLOOR"],
+  "json": true
+}

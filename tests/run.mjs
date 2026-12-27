@@ -324,6 +324,11 @@ function main() {
   if (unit.status === 0) { console.log('PASS chrome-resolution/unit'); state.passed++; }
   else { console.log('FAIL chrome-resolution/unit'); state.failed++; state.failures.push('chrome-resolution/unit'); }
 
+  // Unit test: tokens.json agrees with reference 21. Counted like a case.
+  const agreement = spawnSync(process.execPath, [join(ROOT, 'tests', 'tokens-agreement.mjs')], { encoding: 'utf8' });
+  if (agreement.status === 0) { console.log('PASS tokens-agreement/unit'); state.passed++; }
+  else { console.log('FAIL tokens-agreement/unit'); state.failed++; state.failures.push('tokens-agreement/unit'); }
+
   const checkerNames = readdirSync(FIXTURES, { withFileTypes: true })
     .filter((e) => e.isDirectory())
     .map((e) => e.name)
